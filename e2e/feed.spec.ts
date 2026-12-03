@@ -181,7 +181,9 @@ test('33 a feed with nothing in it shows a short empty message and no post cards
   await showDashboard(page);
   await expect(cards(page)).toHaveCount(0);
   await expect(
-    page.locator(DASHBOARD).getByText(/no posts|nothing|empty|yet/i),
+    page
+      .locator(DASHBOARD)
+      .getByText('Nothing here yet. Follow people or write a post.'),
   ).toBeVisible();
 });
 
