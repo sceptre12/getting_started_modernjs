@@ -15,6 +15,7 @@ node_modules/
 .changeset/pre.json
 
 dist/
+dist-dev/
 coverage/
 release/
 output/
@@ -29,3 +30,7 @@ log/
 **/*/typings/auto-generated
 
 modern.config.local.*
+
+@mf-types/
+test-results/
+playwright-report/

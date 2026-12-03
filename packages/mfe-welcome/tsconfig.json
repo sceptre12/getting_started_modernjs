@@ -1,0 +1,23 @@
+{
+  "extends": "@modern-js/tsconfig/base",
+  "compilerOptions": {
+    "declaration": false,
+    "jsx": "preserve",
+    "noEmit": true,
+    "paths": {
+      "@funglr/contract": [
+        "../contract/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "*.ts",
+    "../contract/remotes.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}
