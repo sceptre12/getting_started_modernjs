@@ -10,7 +10,12 @@ export default defineConfig({
   dev: { port: PORTS.dev['mfe-feed'] },
   // Production builds are served under /mfe/feed/ (scripts/serve.mjs),
   // both in the composed app and in this MFE's standalone run.
-  output: { assetPrefix: isProd ? '/mfe/feed/' : undefined },
+  // `modern dev` writes to dist-dev/ so it never overwrites the production
+  // build in dist/ that scripts/serve.mjs serves (decision D25).
+  output: {
+    assetPrefix: isProd ? '/mfe/feed/' : undefined,
+    distPath: { root: isProd ? 'dist' : 'dist-dev' },
+  },
   html: { title: 'Funglr feed (standalone)', outputStructure: 'flat' },
   plugins: [
     appTools({ bundler: 'experimental-rspack' }),
