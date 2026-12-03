@@ -1,0 +1,11 @@
+{
+  "extends": "@modern-js/tsconfig/base",
+  "compilerOptions": {
+    "declaration": false,
+    "jsx": "preserve",
+    "baseUrl": "./",
+    "types": ["node"]
+  },
+  "include": ["src", "standalone", "modern.config.ts", "vitest.config.mts"],
+  "exclude": ["**/node_modules"]
+}
