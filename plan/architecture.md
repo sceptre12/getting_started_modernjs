@@ -48,7 +48,7 @@ Every package (shell and all 6 MFEs) declares the same `shared` block:
 - React: the spike's `sameReact=true` check (test 01) shows one React instance across shell, remote and nested remote.
 - Router: section 1. Without the router singleton a remote's `Link`/`useLocation` crash; with it they drive the shell's router.
 - `@funglr/contract` is **not** a federation singleton: each MFE bundles its own copy (a few KB). Nothing in the contract relies on module identity: the change bus is a `window` DOM event and the database is IndexedDB, so separate copies interoperate. This keeps every MFE buildable and runnable with no host. (Decision D3 in open-questions.md.)
-- The foundation adds a shared-config helper so the block is not copy-pasted wrong: `packages/contract/federation-shared.ts` exports the `shared` object; every `module-federation.config.ts` imports it.
+- The foundation adds a shared-config reference so the block is not copied wrong: `packages/contract/federation-shared.ts` exports the `shared` object. A `module-federation.config.ts` cannot import it (the config loader leaves the workspace package external and Node cannot load its `.ts`; D26), so each of the 7 configs inlines the same literal block and the contract test `federation-shared.test.ts` keeps all 7 equal to the reference (the R2 fallback, as built by U0a).
 
 ### Routes: the shell owns the one route table
 - The shell uses Modern.js file routes (`packages/shell/src/routes/`). Each route file is 5-10 lines: `React.lazy(() => import('funglr_<mfe>/<Page>'))` inside the contract's `RemoteBoundary` (Suspense plus an error boundary that shows "This part of Funglr failed to load").
@@ -207,11 +207,11 @@ Delete post (22) is one `tx(['posts','files','comments','likes','reblogs'], 'rea
 
 ## 5. Standalone build, test and run per MFE
 
-Every MFE package is a complete Modern.js app (own `modern.config.ts`, own `module-federation.config.ts`, own file routes, own `dist/`). Per package scripts:
+Every MFE package is a complete Modern.js app (own `modern.config.ts`, own `module-federation.config.ts`, own file routes, own `dist/` for the production build and own `dist-dev/` for `modern dev` output, so a dev server never overwrites the production build; D25). Per package scripts:
 
 | Script | Command | Notes |
 |---|---|---|
-| `dev` | `modern dev` | own dev port (section 7); exposes its modules from the dev server so the shell's dev build can load it |
+| `dev` | `modern dev` | own dev port (section 7); exposes its modules from the dev server so the shell's dev build can load it; writes `dist-dev/`, never `dist/` (D25) |
 | `build` | `modern build` | `NODE_ENV=production`: `assetPrefix` `/mfe/<name>/`, own `remoteEntry.js` + `mf-manifest.json` |
 | `serve` | `node ../../scripts/serve.mjs` with `APP=<pkg> PORT=<standalone port>` | the MFE's standalone production run (spike test 04 pattern) |
 | `test` | `vitest run` | jsdom + `fake-indexeddb/auto` + Testing Library; at least one test file in `tests/` |
@@ -233,8 +233,9 @@ Storage in standalone runs. Interpretation (recorded as D4): we read "routes wor
 - `.nvmrc`: `24`. `.gitignore` adds `@mf-types/`, `test-results/`, `playwright-report/`.
 - Root `tsconfig.json` (`noEmit`, includes every TS file: see 2.1 finding 1); each package has its own `tsconfig.json` extending `@modern-js/tsconfig/base`.
 - `playwright.config.ts`: `testDir: 'e2e'`, `baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:42000'`, chromium only, `retries: 0`, `forbidOnly: true`, `workers: 1` (tests share one browser storage origin per context; each test makes its own context, so serial is about speed predictability, not isolation), `reporter: 'list'`.
-- `scripts/serve.mjs`, `scripts/ports.mjs` (the port map as data; the serve script, playwright config and `modern.config.ts` files read it).
-- ESLint ignore list (root `package.json` `eslintIgnore`, as on the base commit): `node_modules/`, `dist/`, `@mf-types/`, `test-results/`, `playwright-report/`.
+- `scripts/serve.mjs`, `scripts/ports.mjs` (the product ports as data: composed 42000, dev 42010-42016, standalone 42021-42026; the serve script, playwright config and `modern.config.ts` files read it), `scripts/ports.d.mts` (its typings).
+- ESLint ignore list (root `package.json` `eslintIgnore`, as on the base commit): `node_modules/`, `dist/`, `dist-dev/` (D25), `@mf-types/`, `test-results/`, `playwright-report/`. `.gitignore` also lists `dist-dev/`.
+- Output folders: every package's `modern.config.ts` sets `output.distPath.root` to `dist` for `modern build` (`NODE_ENV=production`) and `dist-dev` otherwise, so `modern dev` never writes to the `dist/` that `scripts/serve.mjs` serves (D25).
 - Removed: `src/` (4 demo entries) and the root `modern.config.ts` (the brief allows it; the shell package replaces them).
 
 ### Root scripts
@@ -265,7 +266,7 @@ Coverage guard: `e2e/coverage.spec.ts` is not used (it would be a test about tes
 ### Husky pre-commit in the workspace
 Husky 8 stays at the repo root: `.husky/pre-commit` runs `npx --no-install lint-staged`; `lint-staged` (root `package.json`) runs the root ESLint (`node ./node_modules/eslint/bin/eslint.js --fix ...`) on staged files from any package, using the root config and root `tsconfig.json`. `prepare: husky install` sets `core.hooksPath` to `.husky` when `pnpm install` runs at the root (it also does so in a linked worktree, since git config is shared). Nothing passes `--no-verify` or overrides `core.hooksPath`.
 
-## 7. Port map (42000-42099 only; source of truth `scripts/ports.mjs`)
+## 7. Port map (42000-42099 only; `scripts/ports.mjs` holds the product ports only: 42000, 42010-42016 and 42021-42026; the unit, verifier and spike ports below are assigned in this table and the dispatch plan)
 | Port | Use |
 |---|---|
 | 42000 | composed production app (`pnpm serve`); README port; default e2e target |
@@ -284,7 +285,7 @@ Every unit runs its e2e against its own port with `PORT=<p> pnpm serve` and `E2E
 | # | Risk | Mitigation and where in the order |
 |---|---|---|
 | R1 | Federation wiring breaks when moved from the spike to 7 packages (paths, `assetPrefix`, manifests) | Foundation unit U0a (Opus) builds the shell plus **all 6 MFEs as stubs** exposing every module with its final name and prop type, served composed on its private port; its done condition loads every route through the shell (scratch Playwright check) and U0b's committed `07 every route loads its MFE without the failure fallback` test keeps checking it, stub-agnostically. Feature units start only after U0a and U0b are merged. |
-| R2 | A remote bundles its own router or React again (config drift) | Shared block comes from one file (`federation-shared.ts`; importing it from a `module-federation.config.ts` is inferred to work, not run in the spike; if it does not, U0a inlines the literal block in each config and adds a contract unit test that reads all 7 configs and checks they are equal); U0a's done condition runs a scratch Playwright check (not committed, so it cannot break when stubs are replaced) that a stub's `Link` moves the shell (spike test 08) and that a stub sees the shell's React (spike test 01's `sameReact` check); after that, behaviour 13 (Log Out navigates from a remote) and 34 (card heading `Link`) keep proving the router singleton in the committed e2e suite. |
+| R2 | A remote bundles its own router or React again (config drift) | Shared block comes from one file (`federation-shared.ts`; importing it from a `module-federation.config.ts` is inferred to work, not run in the spike; if it does not, U0a inlines the literal block in each config and adds a contract unit test that reads all 7 configs and checks they are equal; it did not, so the fallback is what was built: D26); U0a's done condition runs a scratch Playwright check (not committed, so it cannot break when stubs are replaced) that a stub's `Link` moves the shell (spike test 08) and that a stub sees the shell's React (spike test 01's `sameReact` check); after that, behaviour 13 (Log Out navigates from a remote) and 34 (card heading `Link`) keep proving the router singleton in the committed e2e suite. |
 | R3 | Parallel units collide on the lockfile, root `package.json`, shell route table, contract or e2e helpers | Foundation pre-creates all of them complete (every dependency each MFE will need, every route file, every remote typing); feature units may edit only their own `packages/mfe-*` folder and their own `e2e/<mfe>.spec.ts`. A unit that needs anything else stops and reports (dispatch plan). |
 | R4 | Dev mode (needed for "own dev server") differs from prod | Spike tests 06/07 passed in dev on 2026-12-03; foundation's done condition includes starting one MFE dev server and the shell dev server and loading one route (curl 200 + a Playwright check). |
 | R5 | IndexedDB timing: a test reads before a write commits; live updates miss an event | `tx` resolves only on `complete` and emits after; `useLiveQuery` re-queries on every relevant event. Behaviour 35 test is owned by feed and runs last in the plan, across all MFEs. |

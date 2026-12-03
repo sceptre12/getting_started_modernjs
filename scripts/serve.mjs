@@ -3,16 +3,13 @@
 // - packages/mfe-<name>/dist is served under /mfe/<name>/
 // - the APP's own dist is served at /, and every other path answers with the
 //   APP's html/main/index.html (SPA fallback, status 200: deep links work)
-import { URL } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MFES, PORTS } from './ports.mjs';
 
-const root = path.resolve(
-  path.dirname(new URL(import.meta.url).pathname),
-  '..',
-);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const app = process.env.APP || 'shell';
 const known = ['shell', ...MFES.map(n => `mfe-${n}`)];
 if (!known.includes(app)) {
@@ -30,7 +27,9 @@ if (!fs.existsSync(indexHtml)) {
 const OK = 200;
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
-const mfeDists = Object.fromEntries(
+const SERVER_ERROR = 500;
+// A Map, so /mfe/constructor/... or /mfe/__proto__/... is just an unknown name.
+const mfeDists = new Map(
   MFES.map(n => [n, path.join(root, 'packages', `mfe-${n}`, 'dist')]),
 );
 const types = {
@@ -60,7 +59,9 @@ function send(res, file, status = OK) {
     'content-type': types[path.extname(file)] || 'application/octet-stream',
     'cache-control': 'no-cache',
   });
-  fs.createReadStream(file).pipe(res);
+  fs.createReadStream(file)
+    .on('error', () => res.destroy())
+    .pipe(res);
 }
 
 // Resolve rel inside base; null when it escapes base (path traversal).
@@ -73,32 +74,45 @@ function isFile(f) {
   return Boolean(f) && fs.existsSync(f) && fs.statSync(f).isFile();
 }
 
-http
-  .createServer((req, res) => {
-    let url;
-    try {
-      url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    } catch {
-      res.writeHead(BAD_REQUEST).end('bad request');
-      return;
-    }
-    const m = url.match(/^\/mfe\/([^/]+)(\/.*)$/);
-    if (m) {
-      const base = mfeDists[m[1]];
-      const f = base && inside(base, m[2]);
-      if (isFile(f)) {
-        send(res, f);
-        return;
-      }
-      res.writeHead(NOT_FOUND).end('not found');
-      return;
-    }
-    const f = inside(appDist, url);
+function handle(req, res) {
+  let url;
+  try {
+    url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  } catch {
+    res.writeHead(BAD_REQUEST).end('bad request');
+    return;
+  }
+  const m = url.match(/^\/mfe\/([^/]+)(\/.*)$/);
+  if (m) {
+    const base = mfeDists.get(m[1]);
+    const f = base && inside(base, m[2]);
     if (isFile(f)) {
       send(res, f);
       return;
     }
-    send(res, indexHtml);
+    res.writeHead(NOT_FOUND).end('not found');
+    return;
+  }
+  const f = inside(appDist, url);
+  if (isFile(f)) {
+    send(res, f);
+    return;
+  }
+  send(res, indexHtml);
+}
+
+http
+  .createServer((req, res) => {
+    try {
+      handle(req, res);
+    } catch (error) {
+      console.error(`serve: ${req.method} ${req.url} failed`, error);
+      if (res.headersSent) {
+        res.destroy();
+      } else {
+        res.writeHead(SERVER_ERROR).end('server error');
+      }
+    }
   })
   .listen(port, '127.0.0.1', () =>
     console.log(`serving on http://localhost:${port} (${app})`),

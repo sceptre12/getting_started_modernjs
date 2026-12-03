@@ -5,9 +5,9 @@
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx,.mjs,.cjs --fix",
-    "typecheck": "node $npm_execpath -r --filter \"./packages/*\" typecheck && tsc --noEmit -p tsconfig.json",
-    "build": "node $npm_execpath -r --filter \"./packages/*\" build",
-    "test": "node $npm_execpath -r --filter \"./packages/*\" test",
+    "typecheck": "node \"$npm_execpath\" -r --filter \"./packages/*\" typecheck && tsc --noEmit -p tsconfig.json",
+    "build": "node \"$npm_execpath\" -r --filter \"./packages/*\" build",
+    "test": "node \"$npm_execpath\" -r --filter \"./packages/*\" test",
     "serve": "node scripts/serve.mjs",
     "serve:mfe": "node scripts/serve.mjs",
     "e2e:install": "playwright install chromium",

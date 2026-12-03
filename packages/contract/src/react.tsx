@@ -27,19 +27,28 @@ function useDepsVersion(deps: DependencyList): number {
 /**
  * Runs `query` and re-runs it whenever a change names one of `stores` (in
  * this page or another tab) or `deps` change. `undefined` until the first
- * result. A failed query is thrown during render (an error boundary shows it).
+ * result for the current `stores` and `deps`: after a deps change (for example
+ * /user/a -> /user/b) it never returns the previous deps' value. A re-run
+ * caused by a store change keeps the current value until the new one arrives.
+ * A failed query is thrown during render (an error boundary shows it).
  */
 export function useLiveQuery<T>(
   stores: ChangeTopic[],
   query: () => Promise<T>,
   deps: DependencyList,
 ): T | undefined {
-  const [state, setState] = useState<{ value?: T; error?: unknown }>({});
+  const [state, setState] = useState<{
+    key?: string;
+    value?: T;
+    error?: unknown;
+  }>({});
   const [tick, setTick] = useState(0);
   const queryRef = useRef(query);
   queryRef.current = query;
   const storesKey = [...stores].sort().join(',');
   const depsVersion = useDepsVersion(deps);
+  // Results are tagged with the stores and deps they were computed for.
+  const key = `${storesKey}#${depsVersion}`;
 
   useEffect(
     () =>
@@ -54,20 +63,23 @@ export function useLiveQuery<T>(
     queryRef.current().then(
       value => {
         if (live) {
-          setState({ value });
+          setState({ key, value });
         }
       },
       error => {
         if (live) {
-          setState({ error: error ?? new Error('query failed') });
+          setState({ key, error: error ?? new Error('query failed') });
         }
       },
     );
     return () => {
       live = false;
     };
-  }, [storesKey, depsVersion, tick]);
+  }, [key, tick]);
 
+  if (state.key !== key) {
+    return undefined;
+  }
   if (state.error !== undefined) {
     throw state.error;
   }

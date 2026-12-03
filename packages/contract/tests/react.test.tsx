@@ -59,6 +59,52 @@ describe('useLiveQuery', () => {
   });
 });
 
+// Records every value rendered for every userId, to catch stale results.
+const renders: string[] = [];
+
+function Profile({ userId }: { userId: string }) {
+  const name = useLiveQuery(
+    ['users'],
+    () =>
+      new Promise<string>(resolve => {
+        setTimeout(() => resolve(`name of ${userId}`), 20);
+      }),
+    [userId],
+  );
+  renders.push(`${userId}:${name ?? 'loading'}`);
+  return <p>{name ?? 'loading'}</p>;
+}
+
+function ProfileSwitcher() {
+  const [userId, setUserId] = useState('a');
+  return (
+    <>
+      <Profile userId={userId} />
+      <button type="button" onClick={() => setUserId('b')}>
+        to b
+      </button>
+    </>
+  );
+}
+
+describe('useLiveQuery after a deps change', () => {
+  it('returns undefined (loading), never the previous deps value', async () => {
+    renders.length = 0;
+    render(<ProfileSwitcher />);
+    await screen.findByText('name of a');
+    act(() => {
+      screen.getByRole('button', { name: 'to b' }).click();
+    });
+    expect(screen.getByText('loading')).toBeTruthy();
+    await screen.findByText('name of b');
+    expect(renders.filter(r => r.startsWith('b:'))).not.toContain(
+      'b:name of a',
+    );
+    expect(renders).toContain('b:loading');
+    expect(renders[renders.length - 1]).toBe('b:name of b');
+  });
+});
+
 function Broken(): JSX.Element {
   throw new Error('remote failed');
 }
