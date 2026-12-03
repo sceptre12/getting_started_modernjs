@@ -59,6 +59,9 @@ export function modernConfig(app: AppOptions) {
       devServer: { headers: { 'Access-Control-Allow-Origin': '*' } },
       rspack: (config, { appendPlugins }) => {
         config.output = { ...config.output, uniqueName: name };
+        // remoteEntry.js is loaded alone as a classic script: it must carry its own webpack runtime
+        // (a separate runtime chunk leaves it as a bare chunk push and the container global undefined).
+        config.optimization = { ...config.optimization, runtimeChunk: false };
         appendPlugins([
           new ModuleFederationPlugin({
             name,
