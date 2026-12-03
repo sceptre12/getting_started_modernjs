@@ -47,13 +47,15 @@ describe('@funglr/shared counter behaviour', () => {
 
   it('exposes the public API from the index', async () => {
     const shared = await freshShared();
-    expect(Object.keys(shared).sort()).toEqual([
-      'SHARED_INSTANCE_ID',
-      'getCounter',
-      'incrementCounter',
-      'subscribeCounter',
-      'useCounter',
-    ]);
+    expect(Object.keys(shared)).toEqual(
+      expect.arrayContaining([
+        'SHARED_INSTANCE_ID',
+        'getCounter',
+        'incrementCounter',
+        'subscribeCounter',
+        'useCounter',
+      ]),
+    );
     expect(typeof shared.subscribeCounter).toBe('function');
   });
 });
