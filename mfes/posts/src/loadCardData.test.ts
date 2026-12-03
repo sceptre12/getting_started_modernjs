@@ -41,4 +41,28 @@ describe('loadCardData', () => {
     const d = await loadCardData(repo('u2'), 'p1', 'u2');
     expect(d?.rebloggerName).toBe('Bo Peep');
   });
+
+  it('falls back to an empty author name when the user record is missing', async () => {
+    const orphan: CardRepo = {
+      ...repo('u1'),
+      getUser: async () => undefined,
+    };
+    const d = await loadCardData(orphan, 'p1', 'u2');
+    expect(d?.authorName).toBe('');
+    expect(d?.rebloggerName).toBe('');
+  });
+
+  it("never marks a post as the visitor's own when both ids are absent", async () => {
+    const noAuthor: CardRepo = {
+      ...repo(null),
+      getPost: async () => ({ ...post, authorId: null as unknown as string }),
+    };
+    expect((await loadCardData(noAuthor, 'p1'))?.isAuthor).toBe(false);
+  });
+
+  it('names the reblogger from the reblogger id, not the author', async () => {
+    const d = await loadCardData(repo('u1'), 'p1', 'u2');
+    expect(d?.authorName).toBe('Ada Lovelace');
+    expect(d?.rebloggerName).toBe('Bo Peep');
+  });
 });

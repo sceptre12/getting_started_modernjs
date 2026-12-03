@@ -5,8 +5,9 @@ import { callShared } from './helpers/shared';
 // Setup-only seeding (never the action under test): users, a post, comments and the session are written
 // through @funglr/shared repository calls in page context (callShared reads the one shared instance from the
 // federation share scope; no hook in any shipped bundle). The asserted actions (reading the card, the
-// Delete post click) are real Playwright locator actions on /post/:postId, which the standalone posts host
-// and the composed shell both serve, so the same test runs against the stub host and the real remotes.
+// Delete post click) are real Playwright locator actions on /post/:postId. Measured so far: nothing (no browser
+// run yet). The route is meant to be served by the standalone posts host and by the composed shell; the
+// composed-shell run is st10's, so only the standalone host is claimed here.
 
 type Seeded = { postId: string; authorId: string; viewerId: string };
 
@@ -14,7 +15,7 @@ type Entity = { id: string };
 
 async function seedPost(
   page: Page,
-  options: { comments: string[] },
+  options: { comments: string[]; reactions?: boolean },
 ): Promise<Seeded> {
   // Load a federated app first (an unknown post id renders nothing but boots the share scope).
   await page.goto('/post/seed-bootstrap');
@@ -40,6 +41,10 @@ async function seedPost(
   });
   for (const body of options.comments) {
     await callShared(page, 'addComment', post.id, viewer.id, body);
+  }
+  if (options.reactions) {
+    await callShared(page, 'toggleLike', post.id, viewer.id);
+    await callShared(page, 'toggleReblog', post.id, viewer.id);
   }
   return { postId: post.id, authorId: author.id, viewerId: viewer.id };
 }
@@ -85,11 +90,15 @@ test('22 a user who is not the author sees no Delete post button', async ({
 test('22 the author deletes the post with Delete post and it is gone everywhere', async ({
   page,
 }) => {
-  const seeded = await seedPost(page, { comments: ['first reply'] });
+  const seeded = await seedPost(page, {
+    comments: ['first reply'],
+    reactions: true,
+  });
   await openAs(page, seeded, seeded.authorId);
 
   const card = page.getByRole('article');
   await expect(card).toHaveCount(1);
+  await expect(card.getByText('2 notes')).toBeVisible();
   await page.getByRole('button', { name: 'Delete post' }).click();
   await expect(card).toHaveCount(0);
 
@@ -112,6 +121,19 @@ test('22 the author deletes the post with Delete post and it is gone everywhere'
     seeded.postId,
   );
   expect(comments).toHaveLength(0);
+  // The like and the reblog the viewer left on the post are removed with it.
+  expect(
+    await callShared<boolean>(page, 'isLiked', seeded.postId, seeded.viewerId),
+  ).toBe(false);
+  expect(
+    await callShared<boolean>(
+      page,
+      'isReblogged',
+      seeded.postId,
+      seeded.viewerId,
+    ),
+  ).toBe(false);
+  expect(await callShared<number>(page, 'notesCount', seeded.postId)).toBe(0);
 });
 
 test('34 the post page shows every comment open without a More comments button', async ({

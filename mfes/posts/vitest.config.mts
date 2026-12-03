@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
   resolve: {
-    // unit tests run against the stubs, the same ui-names output as the real remote
+    // unit tests resolve mfe_engage/* to the standalone stubs (ui-names strings; not compared with the real remote here)
     alias: ['CommentThread', 'LikeButton', 'ReblogButton', 'NotesCount'].map(
       (m) => ({
         find: `mfe_engage/${m}`,
