@@ -48,6 +48,7 @@ export default function CommentThread({
   const inputId = useId();
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
   const data = useLiveQuery(['comments', 'users'], () => loadThread(postId), [
     postId,
   ]);
@@ -57,15 +58,28 @@ export default function CommentThread({
     if (!userId || !isReplyValid(text)) {
       return;
     }
-    const body = text.trim();
-    setText('');
-    await put('comments', {
-      id: newId(),
-      postId,
-      authorId: userId,
-      body,
-      createdAt: stamp(),
-    });
+    setError('');
+    try {
+      await put('comments', {
+        id: newId(),
+        postId,
+        authorId: userId,
+        body: text.trim(),
+        createdAt: stamp(),
+      });
+      setText('');
+    } catch {
+      setError('Could not send your reply. Please try again.');
+    }
+  };
+
+  const remove = async (commentId: string) => {
+    setError('');
+    try {
+      await del('comments', commentId);
+    } catch {
+      setError('Could not delete the comment. Please try again.');
+    }
   };
 
   const view = viewThread(data?.comments ?? [], open, expanded);
@@ -89,6 +103,7 @@ export default function CommentThread({
       ) : (
         <p>Sign in required</p>
       )}
+      {error ? <p role="alert">{error}</p> : null}
       {shown.length > 0 ? (
         <ul>
           {shown.map(comment => (
@@ -96,12 +111,7 @@ export default function CommentThread({
               <strong>{data?.names[comment.authorId]}</strong>{' '}
               <span>{comment.body}</span>{' '}
               {canDeleteComment(comment, userId, postAuthorId) ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    del('comments', comment.id);
-                  }}
-                >
+                <button type="button" onClick={() => remove(comment.id)}>
                   Delete comment
                 </button>
               ) : null}
