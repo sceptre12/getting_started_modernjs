@@ -70,6 +70,11 @@ that schema. Get data first, in one of two ways:
 Run the MFE sections from the repo root (after `corepack pnpm@9.15.9 build`). `PORT=<n>` also works with
 `serve:mfe` to pick another port (for example `PORT=42049 APP=mfe-posts corepack pnpm@9.15.9 serve:mfe`); the
 standalone ports below are the defaults. Open each URL in a browser; no script is needed.
+If you pass `PORT=<n>`, use that port instead of the default one in the "Open" URLs.
+
+Where to seed: open the MFE's "Open" URL first. The "Seed demo data" and "Sign in as demo
+user" bar is at the top of every standalone page. Click "Seed demo data", then "Sign in as
+demo user", then reload or open the URL again.
 
 Seeded demo data ("Seed demo data" creates it; password for all three users is
 `funglr-demo`, and "Sign in as demo user" signs in as Ada):
@@ -146,7 +151,7 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/user/:userId`, `/people`.
-- Open `http://localhost:42025/people`: the people list (Ada, Ben, Cleo). Open `http://localhost:42025/user/demo-ben`: Ben's profile with his posts and follower counts (Ada follows Ben; as Ada you see a Follow/Unfollow button). `/user/demo-ada` is your own profile, with no Follow button.
+- Open `http://localhost:42025/people`: the people list, which shows every other user (signed in as Ada, you see Ben and Cleo). Open `http://localhost:42025/user/demo-ben`: Ben's profile with his posts and follower counts (Ada follows Ben; as Ada you see a Follow/Unfollow button). `/user/demo-ada` is your own profile, with no Follow button.
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-people build`
 - Run alone: `APP=mfe-people corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42025`.
   (Also `cd packages/mfe-people && corepack pnpm@9.15.9 serve`.)
