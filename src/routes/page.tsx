@@ -1,13 +1,8 @@
-import { Suspense } from 'react';
-import { lazyRemote } from '../remote';
+import { Navigate } from '@modern-js/runtime/router';
+import { HOME_PATH } from '../routeTable';
 
-const Home = lazyRemote('mfe_entry/Home');
-
-// Spike: the shell loads one remote (mfe_entry/Home) from its own production build.
-export default function Index() {
-  return (
-    <Suspense fallback={<p>loading mfe_entry/Home</p>}>
-      <Home />
-    </Suspense>
-  );
+// The root route: `/` goes to /home. Modern.js file routing does not match `/` to the splat route ($.tsx),
+// which still handles every unknown path.
+export default function Root() {
+  return <Navigate to={HOME_PATH} replace />;
 }
