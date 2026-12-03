@@ -1,9 +1,15 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./routes', () => ({
-  StandaloneRoutes: () => <p data-testid="routes-mounted">routes mounted</p>,
-}));
+// The stub reads the router location, so it renders only inside the BrowserRouter of bootstrap.tsx.
+vi.mock('./routes', async () => {
+  const { useLocation } = await import('@modern-js/runtime/router');
+  return {
+    StandaloneRoutes: () => (
+      <p data-testid="routes-mounted">{useLocation().pathname}</p>
+    ),
+  };
+});
 
 describe('mfe_entry standalone entry', () => {
   beforeEach(() => {
@@ -11,9 +17,10 @@ describe('mfe_entry standalone entry', () => {
     document.body.innerHTML = '<div id="root"></div>';
   });
 
-  it('mounts StandaloneRoutes into #root inside a router', async () => {
-    await import('./bootstrap');
+  it('index loads bootstrap, which mounts StandaloneRoutes into #root inside a router', async () => {
+    await import('./index');
     const mounted = await screen.findByTestId('routes-mounted');
     expect(document.getElementById('root')?.contains(mounted)).toBe(true);
+    expect(mounted.textContent).toBe('/');
   });
 });

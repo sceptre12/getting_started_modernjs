@@ -10,6 +10,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigationType,
 } from '@modern-js/runtime/router';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import Signup from './Signup';
@@ -26,7 +27,13 @@ vi.mock('@funglr/shared', () => shared);
 
 function Where() {
   const location = useLocation();
-  return <p data-testid="where">{location.pathname}</p>;
+  const navigationType = useNavigationType();
+  return (
+    <>
+      <p data-testid="where">{location.pathname}</p>
+      <p data-testid="how">{navigationType}</p>
+    </>
+  );
 }
 
 function mountAt(path: string, Page: () => JSX.Element) {
@@ -47,6 +54,29 @@ function type(label: string, value: string) {
 
 function submit(): HTMLButtonElement {
   return screen.getByRole('button', { name: 'Submit' });
+}
+
+function form(): HTMLFormElement {
+  return submit().closest('form') as HTMLFormElement;
+}
+
+/** [label, id and name, type, value, autocomplete] of each input, as Field must render them. */
+type InputRow = [string, string, string, string, string];
+
+function expectInputs(rows: InputRow[]) {
+  for (const [label, id, kind, value, autoComplete] of rows) {
+    const field: HTMLInputElement = screen.getByLabelText(label);
+    expect(field.id).toBe(id);
+    expect(field.name).toBe(id);
+    expect(field.getAttribute('type')).toBe(kind);
+    expect(field.value).toBe(value);
+    expect(field.getAttribute('autocomplete')).toBe(autoComplete);
+  }
+}
+
+/** A promise that stays pending, so the form stays busy for the whole test. */
+function pending<T>(): Promise<T> {
+  return new Promise<T>(() => undefined);
 }
 
 beforeEach(() => {
@@ -99,6 +129,88 @@ describe('Signup', () => {
     expect(shared.setSession).not.toHaveBeenCalled();
     expect(screen.queryByTestId('where')).toBeNull();
   });
+
+  it('names the duplicate email in the alert and frees Submit again', async () => {
+    shared.createUser.mockResolvedValue('EMAIL_IN_USE');
+    mountAt('/signup', Signup);
+    fillAll();
+    fireEvent.click(submit());
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'That email address is already registered.',
+    );
+    await waitFor(() => expect(submit().disabled).toBe(false));
+  });
+
+  it('shows a generic failure when createUser throws, then clears it on retry', async () => {
+    shared.createUser.mockRejectedValueOnce(new Error('storage down'));
+    mountAt('/signup', Signup);
+    fillAll();
+    fireEvent.click(submit());
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Sign up failed. Please try again.',
+    );
+    expect(shared.setSession).not.toHaveBeenCalled();
+    await waitFor(() => expect(submit().disabled).toBe(false));
+    shared.createUser.mockReturnValueOnce(pending());
+    fireEvent.click(submit());
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('trims the names and the email before createUser, but not the password', async () => {
+    shared.createUser.mockResolvedValue({ id: 'u-3' });
+    mountAt('/signup', Signup);
+    type('First Name', '  Ada ');
+    type('Last Name', ' Lovelace  ');
+    type('Email address', '  ada@example.com ');
+    type('Password', ' secret ');
+    fireEvent.click(submit());
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/user/u-3'),
+    );
+    expect(shared.createUser).toHaveBeenCalledWith({
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      email: 'ada@example.com',
+      password: ' secret ',
+    });
+  });
+
+  it('replaces the /signup history entry when it lands on /user/<id>', async () => {
+    shared.createUser.mockResolvedValue({ id: 'u-1' });
+    mountAt('/signup', Signup);
+    fillAll();
+    fireEvent.click(submit());
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/user/u-1'),
+    );
+    expect(screen.getByTestId('how').textContent).toBe('REPLACE');
+  });
+
+  it('prevents the native submit, ignores an invalid form and submits once while busy', async () => {
+    shared.createUser.mockReturnValue(pending());
+    mountAt('/signup', Signup);
+    expect(fireEvent.submit(form())).toBe(false);
+    expect(shared.createUser).not.toHaveBeenCalled();
+    fillAll();
+    expect(fireEvent.submit(form())).toBe(false);
+    expect(submit().disabled).toBe(true);
+    fireEvent.submit(form());
+    expect(shared.createUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes id, name, type, value and autocomplete through to each input', () => {
+    mountAt('/signup', Signup);
+    fillAll();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Sign Up',
+    );
+    expectInputs([
+      ['First Name', 'firstName', 'text', 'Ada', 'given-name'],
+      ['Last Name', 'lastName', 'text', 'Lovelace', 'family-name'],
+      ['Email address', 'email', 'email', 'ada@example.com', 'email'],
+      ['Password', 'password', 'password', 'secret', 'new-password'],
+    ]);
+  });
 });
 
 describe('Login', () => {
@@ -113,6 +225,15 @@ describe('Login', () => {
     type('Email address', 'ada@example.com');
     expect(submit().disabled).toBe(true);
     type('Password', 'secret');
+    expect(submit().disabled).toBe(false);
+  });
+
+  it('keeps Submit disabled for a malformed email with a password', () => {
+    mountAt('/login', Login);
+    type('Email address', 'not-an-email');
+    type('Password', 'secret');
+    expect(submit().disabled).toBe(true);
+    type('Email address', 'ada@example.com');
     expect(submit().disabled).toBe(false);
   });
 
@@ -140,5 +261,66 @@ describe('Login', () => {
       'secret',
     );
     expect(shared.setSession).toHaveBeenCalledWith('u-2');
+  });
+
+  it('shows LOGIN FAILED when verifyLogin throws, then clears it on retry', async () => {
+    shared.verifyLogin.mockRejectedValueOnce(new Error('storage down'));
+    mountAt('/login', Login);
+    fillAll();
+    fireEvent.click(submit());
+    expect((await screen.findByRole('alert')).textContent).toBe('LOGIN FAILED');
+    expect(shared.setSession).not.toHaveBeenCalled();
+    await waitFor(() => expect(submit().disabled).toBe(false));
+    shared.verifyLogin.mockReturnValueOnce(pending());
+    fireEvent.click(submit());
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('sends the email without surrounding spaces and the password as typed to verifyLogin', async () => {
+    shared.verifyLogin.mockResolvedValue({ id: 'u-2' });
+    mountAt('/login', Login);
+    type('Email address', '  ada@example.com ');
+    type('Password', ' secret ');
+    fireEvent.click(submit());
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/user/u-2'),
+    );
+    expect(shared.verifyLogin).toHaveBeenCalledWith(
+      'ada@example.com',
+      ' secret ',
+    );
+  });
+
+  it('replaces the /login history entry when it lands on /user/<id>', async () => {
+    shared.verifyLogin.mockResolvedValue({ id: 'u-2' });
+    mountAt('/login', Login);
+    fillAll();
+    fireEvent.click(submit());
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/user/u-2'),
+    );
+    expect(screen.getByTestId('how').textContent).toBe('REPLACE');
+  });
+
+  it('prevents the native submit, ignores an invalid form and submits once while busy', async () => {
+    shared.verifyLogin.mockReturnValue(pending());
+    mountAt('/login', Login);
+    expect(fireEvent.submit(form())).toBe(false);
+    expect(shared.verifyLogin).not.toHaveBeenCalled();
+    fillAll();
+    expect(fireEvent.submit(form())).toBe(false);
+    expect(submit().disabled).toBe(true);
+    fireEvent.submit(form());
+    expect(shared.verifyLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes id, name, type, value and autocomplete through to each input', () => {
+    mountAt('/login', Login);
+    fillAll();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Login');
+    expectInputs([
+      ['Email address', 'email', 'email', 'ada@example.com', 'email'],
+      ['Password', 'password', 'password', 'secret', 'current-password'],
+    ]);
   });
 });

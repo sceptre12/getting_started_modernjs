@@ -10,7 +10,9 @@ import type { Credentials } from './helpers/auth';
  *
  * Page-context access, named here as the e2e rules require (architecture.md item 7 (f)):
  *  - Assertion only (never the action under test): readUsers() reads the `users` store of the IndexedDB
- *    database `funglr` (contracts/data-model.md) to check what was stored (tests 9, 10 and 14).
+ *    database `funglr` (contracts/data-model.md) to check what was stored (tests 9, 10, 12 and 14), and
+ *    readSession() reads the `funglr.session` key of localStorage (contracts/data-model.md:
+ *    `{"userId": "<uuid>"}`) to check that signup and login started a session for the stored user (tests 9 and 12).
  *  - Setup only: signUp() of e2e/helpers/auth.ts types a first user through the UI, and endSession()
  *    removes the `funglr.session` key of localStorage so the next page load starts logged out
  *    (contracts/data-model.md: absent = logged out). No repository call is used for an action under test.
@@ -99,6 +101,13 @@ async function readUsers(page: Page): Promise<StoredUser[]> {
   );
 }
 
+async function readSession(page: Page): Promise<unknown> {
+  return page.evaluate(() => {
+    const raw = localStorage.getItem('funglr.session');
+    return raw === null ? null : (JSON.parse(raw) as unknown);
+  });
+}
+
 async function endSession(page: Page): Promise<void> {
   await page.evaluate(() => localStorage.removeItem('funglr.session'));
 }
@@ -122,9 +131,12 @@ async function fillLogin(
 test('5 home about and contact show their headings', async ({ page }) => {
   for (const name of ['Home', 'About', 'Contact']) {
     await open(page, `/${name.toLowerCase()}`);
+    // The remote's own section, present on the standalone host and in the composed shell alike.
+    const section = page.locator(`[data-remote="mfe_entry/${name}"]`);
     await expect(
-      page.getByRole('heading', { name: new RegExp(name, 'i') }).first(),
+      section.getByRole('heading', { level: 1, name, exact: true }),
     ).toBeVisible();
+    await expect(section.locator('p').first()).not.toBeEmpty();
   }
 });
 
@@ -155,6 +167,7 @@ test('9 signup with a new email lands on /user/<id>', async ({ page }) => {
   const stored = (await readUsers(page)).filter(u => u.email === user.email);
   expect(stored).toHaveLength(1);
   expect(new URL(page.url()).pathname).toBe(`/user/${stored[0].id}`);
+  expect(await readSession(page)).toEqual({ userId: stored[0].id });
 });
 
 test('9 after signup the Back button does not return to /signup', async ({
@@ -200,6 +213,10 @@ test('11 login submit is disabled until valid', async ({ page }) => {
   await expect(submit).toBeDisabled();
   await page.getByLabel('Password').fill('some-password');
   await expect(submit).toBeEnabled();
+  await page.getByLabel('Email address').fill('not-an-email');
+  await expect(submit).toBeDisabled();
+  await page.getByLabel('Email address').fill('someone@example.test');
+  await expect(submit).toBeEnabled();
   await page.getByLabel('Email address').fill('');
   await expect(submit).toBeDisabled();
 });
@@ -216,7 +233,9 @@ test('12 login with right credentials lands on /user/<id>', async ({
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
   const stored = (await readUsers(page)).filter(u => u.email === user.email);
+  expect(stored).toHaveLength(1);
   expect(new URL(page.url()).pathname).toBe(`/user/${stored[0].id}`);
+  expect(await readSession(page)).toEqual({ userId: stored[0].id });
 });
 
 test('12 after login the Back button does not return to /login', async ({
