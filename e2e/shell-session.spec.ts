@@ -8,8 +8,9 @@ import { newUser, signUp } from './support';
 const FAILED_TEXT = 'This part of Funglr failed to load';
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 
-function urlEndsWith(path: string): RegExp {
-  return new RegExp(`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}$`);
+/** Matches when the URL's pathname is exactly `path` (query and hash ignored). */
+function pathIs(path: string): (url: URL) => boolean {
+  return url => url.pathname === path;
 }
 
 test('03 logged-in nav shows Profile page, User Dashboard, People and Log Out, and hides SignUp and Login', async ({
@@ -41,11 +42,11 @@ test('03 logged-in nav shows Profile page, User Dashboard, People and Log Out, a
   }
 
   await nav(page).getByRole('link', { name: 'User Dashboard' }).click();
-  await expect(page).toHaveURL(urlEndsWith('/dashboard'));
+  await expect(page).toHaveURL(pathIs('/dashboard'));
   await nav(page).getByRole('link', { name: 'People' }).click();
-  await expect(page).toHaveURL(urlEndsWith('/people'));
+  await expect(page).toHaveURL(pathIs('/people'));
   await nav(page).getByRole('link', { name: 'Profile page' }).click();
-  await expect(page).toHaveURL(urlEndsWith(`/user/${id}`));
+  await expect(page).toHaveURL(pathIs(`/user/${id}`));
 });
 
 test('04 logged in, there is no footer', async ({ page }, testInfo) => {
@@ -59,7 +60,7 @@ test('04 logged in, there is no footer', async ({ page }, testInfo) => {
     await expect(page.getByText('© Copyright 2058'), path).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'Log Out' }).click();
-  await expect(page).toHaveURL(urlEndsWith('/home'));
+  await expect(page).toHaveURL(pathIs('/home'));
   await expect(page.getByRole('contentinfo')).toHaveText(
     '© Copyright 2058, Funglr Corporation',
   );
@@ -71,16 +72,14 @@ test('06 a signed-in user who visits /login or /signup is sent to /dashboard', a
   await signUp(page, newUser(testInfo));
   for (const path of ['/login', '/signup']) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(urlEndsWith('/dashboard'));
+    await expect(page, path).toHaveURL(pathIs('/dashboard'));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(
-      urlEndsWith('/dashboard'),
-    );
+    await expect(page, `${path} after reload`).toHaveURL(pathIs('/dashboard'));
   }
   // Arriving by a link inside the app (the back button) is also an arrival.
   await page.goto('/home');
   await page.goto('/login');
-  await expect(page).toHaveURL(urlEndsWith('/dashboard'));
+  await expect(page).toHaveURL(pathIs('/dashboard'));
 });
 
 test('06 after Log Out the logged-in routes lead to /login again', async ({
@@ -88,10 +87,10 @@ test('06 after Log Out the logged-in routes lead to /login again', async ({
 }, testInfo) => {
   await signUp(page, newUser(testInfo));
   await page.getByRole('button', { name: 'Log Out' }).click();
-  await expect(page).toHaveURL(urlEndsWith('/home'));
+  await expect(page).toHaveURL(pathIs('/home'));
   for (const path of ['/dashboard', '/people', '/compose/text']) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(urlEndsWith('/login'));
+    await expect(page, path).toHaveURL(pathIs('/login'));
   }
 });
 
@@ -111,9 +110,9 @@ test('07 while logged in, every route keeps its URL on direct load and reload', 
   for (const path of staying) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    await expect(page, path).toHaveURL(urlEndsWith(path));
+    await expect(page, path).toHaveURL(pathIs(path));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(urlEndsWith(path));
+    await expect(page, `${path} after reload`).toHaveURL(pathIs(path));
     await expect(page.getByText(FAILED_TEXT), path).toHaveCount(0);
     await expect(
       nav(page).getByRole('button', { name: 'Log Out' }),
@@ -128,9 +127,9 @@ test('07 while logged in, every route keeps its URL on direct load and reload', 
   ]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    await expect(page, path).toHaveURL(urlEndsWith(end));
+    await expect(page, path).toHaveURL(pathIs(end));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(urlEndsWith(end));
+    await expect(page, `${path} after reload`).toHaveURL(pathIs(end));
   }
 });
 
@@ -145,7 +144,7 @@ test('07 while logged in, Home, About and Contact show their headings after a re
   ]) {
     await page.goto(path);
     await page.reload();
-    await expect(page, path).toHaveURL(urlEndsWith(path));
+    await expect(page, path).toHaveURL(pathIs(path));
     await expect(
       page.getByRole('heading', { name, exact: true }),
       path,

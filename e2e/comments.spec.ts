@@ -273,4 +273,10 @@ test('34 all comments are open on /post/:id', async ({ page }, testInfo) => {
   await expect(items.nth(0)).toContainText('open one');
   await expect(items.nth(1)).toContainText('open two');
   await expect(items.nth(2)).toContainText('open three');
+  // The reply box works on the post page too, and the new comment is open.
+  await reply(post, 'open four from the post page');
+  await expect(items).toHaveCount(4);
+  await expect(items.nth(3)).toContainText('open four from the post page');
+  await page.reload();
+  await expect(page.getByRole('article').getByRole('listitem')).toHaveCount(4);
 });
