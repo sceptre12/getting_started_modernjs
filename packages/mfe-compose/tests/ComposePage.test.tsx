@@ -67,7 +67,7 @@ describe('17 image post form', () => {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
     expect(screen.queryByLabelText('Body')).toBeNull();
-    const input = screen.getByLabelText('Image file');
+    const input = screen.getByLabelText<HTMLInputElement>('Image file');
     expect(input.type).toBe('file');
     expect(input.accept).toContain('.png');
   });
