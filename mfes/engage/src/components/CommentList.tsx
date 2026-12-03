@@ -7,12 +7,19 @@ type CommentListProps = {
   rows: CommentRow[];
   userId: string | null;
   postAuthorId: string | undefined;
+  /** True forces the full list with no "More comments" button. */
+  expanded?: boolean;
 };
 
 /** Oldest comment first; the rest sit behind "More comments" (25). Delete is for the comment author and the post author (26). */
-export function CommentList({ rows, userId, postAuthorId }: CommentListProps) {
+export function CommentList({
+  rows,
+  userId,
+  postAuthorId,
+  expanded = false,
+}: CommentListProps) {
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? rows : rows.slice(0, 1);
+  const visible = expanded || showAll ? rows : rows.slice(0, 1);
   const hidden = rows.length - visible.length;
 
   return (
