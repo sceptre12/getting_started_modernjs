@@ -261,7 +261,7 @@ test('30 the profile lists the posts and reblogs of the user newest first', asyn
   await textPost(page, 'First written');
   await textPost(page, 'Second written');
   await openOwnProfile(page);
-  const headings = page.getByRole('article').getByRole('heading');
+  const headings = page.locator('article > h2 > a');
   await expect(headings).toHaveText(['Second written', 'First written']);
   await logOut(page);
 
