@@ -4,6 +4,7 @@ import {
   getSessionUserId,
   useStore,
 } from '@funglr/shared';
+import ComposeBar from '../../src/exposed/ComposeBar';
 
 type Row = { id: string; title: string; byline: string };
 
@@ -31,6 +32,7 @@ export default function Dashboard() {
   return (
     <section data-stub="mfe_feed/Dashboard">
       <h1>Dashboard</h1>
+      <ComposeBar />
       {(rows ?? []).map(row => (
         <article key={row.id}>
           <h2>{row.title}</h2>
