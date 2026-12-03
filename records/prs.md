@@ -12,3 +12,5 @@
 | 8 | `ab/team-b-comments` | 2026-12-03T06:29:48Z | 2026-12-03T06:53:47Z | U4 comments (merge 853783a); 2 Medium fixed and confirmed; Phase B gate 57/57 after 3 e2e race fixes |
 | 9 | `ab/team-b-feed` | 2026-12-03T06:29:52Z | 2026-12-03T07:00:17Z | U6 feed (merge 9811461); Phase B gate all specs 66/66 after a test-35 regex fix; check-e2e-names covers 1-35 |
 | 10 | `ab/team-b-e2e` | 2026-12-03T07:16:52Z | 2026-12-03T07:20:31Z | U7 e2e audit + D27 Data tests (merge 7d7c90c); verifier clean-clone 70/70, 1-35 read OK |
+| 11 | `ab/team-b-report` | 2026-12-03T07:23:20Z | 2026-12-03T07:34:41Z | U8 README + AB-REPORT + records (merge 756573c); doc review 0B/0M (advisories fixed); fresh reader OK after README fixes |
+| 12 | `ab/team-b-records` | 2026-12-03T07:38Z | see the XDE-48 final comment | Final records sync (docs only); its merge commit is the declared final commit |
