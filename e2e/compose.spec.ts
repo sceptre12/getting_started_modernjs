@@ -12,6 +12,8 @@ import { callShared } from './helpers/shared';
 
 const MAX_FILE_BYTES = 1048576;
 const NEAR_1_MB = 1048000;
+const TYPE_REFUSAL = 'File type is not allowed';
+const SIZE_REFUSAL = 'File is larger than 1 MB';
 
 type StoredPost = { title: string; kind: string };
 
@@ -124,7 +126,7 @@ test('17 a file whose type is not on the image list is refused', async ({
   await page
     .getByLabel('Image file')
     .setInputFiles(file('note.txt', 'text/plain', 2048));
-  await expect(page.getByRole('alert')).toHaveText(/\S/);
+  await expect(page.getByRole('alert')).toHaveText(TYPE_REFUSAL);
   await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 });
 
@@ -137,7 +139,7 @@ test('18 a file whose type is not on the audio list is refused', async ({
   await page
     .getByLabel('Audio file')
     .setInputFiles(file('doc.pdf', 'application/pdf', 2048));
-  await expect(page.getByRole('alert')).toHaveText(/\S/);
+  await expect(page.getByRole('alert')).toHaveText(TYPE_REFUSAL);
   await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 });
 
@@ -148,7 +150,7 @@ test('19 a file over 1 MB is refused with a message', async ({ page }) => {
   await page
     .getByLabel('Image file')
     .setInputFiles(file('huge.png', 'image/png', MAX_FILE_BYTES + 1));
-  await expect(page.getByRole('alert')).toHaveText(/\S/);
+  await expect(page.getByRole('alert')).toHaveText(SIZE_REFUSAL);
   await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 });
 
@@ -187,6 +189,7 @@ test('20 Submit saves the post and lands on the dashboard with it first, Cancel 
   await fillCommon(page, 'Cancelled post');
   await page.getByLabel('Body').fill('This is never saved');
   await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   expect(await storedPosts(page, userId)).toHaveLength(0);
 
   await page.goto('/compose/text');
