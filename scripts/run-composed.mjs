@@ -28,7 +28,18 @@ if (mode === 'serve') {
     );
     process.exit(1);
   }
-  targets.forEach(([name, dir]) => serveDist(name, path.join(root, dir)));
+  const servers = targets.map(([name, dir]) =>
+    serveDist(name, path.join(root, dir)),
+  );
+  const stop = () => {
+    servers.forEach(server => {
+      server.closeAllConnections();
+      server.close();
+    });
+    process.exit(0);
+  };
+  ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach(signal => process.on(signal, stop));
+  process.on('disconnect', stop);
 } else if (mode === 'dev') {
   const packages = REMOTE_NAMES.map(name => [
     '--filter',
@@ -40,9 +51,12 @@ if (mode === 'serve') {
       spawn('pnpm', [...filter, 'dev'], { cwd: root, stdio: 'inherit' }),
     ),
   ];
-  const stop = () => children.forEach(child => child.kill());
-  process.on('SIGINT', stop);
-  process.on('SIGTERM', stop);
+  const stop = () => {
+    children.forEach(child => child.kill());
+    process.exit(0);
+  };
+  ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach(signal => process.on(signal, stop));
+  process.on('exit', () => children.forEach(child => child.kill()));
 } else {
   console.error('usage: node scripts/run-composed.mjs serve|dev');
   process.exit(2);

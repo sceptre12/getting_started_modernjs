@@ -5,7 +5,7 @@
     "reset": "npx rimraf ./**/node_modules",
     "dev": "node scripts/run-composed.mjs dev",
     "dev:shell": "modern dev",
-    "build": "pnpm --filter './mfes/*' --workspace-concurrency=1 run build && modern build",
+    "build": "pnpm --filter './mfes/*' --workspace-concurrency=1 run build && modern build && node scripts/check-remote-entries.mjs",
     "build:shell": "modern build",
     "serve": "node scripts/run-composed.mjs serve",
     "serve:shell": "node scripts/serve-dist.mjs shell",
