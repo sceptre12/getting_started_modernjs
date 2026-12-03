@@ -114,6 +114,8 @@ test('18 an audio post needs Title, Subject and an audio file before Submit is e
   await page
     .getByLabel('Audio file')
     .setInputFiles(file('clip.mp3', 'audio/mpeg', 2048));
+  // Body is optional for an audio post: Submit is enabled without it.
+  await expect(page.getByLabel('Body')).toHaveValue('');
   await expect(submit).toBeEnabled();
 });
 

@@ -7,14 +7,15 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from '@modern-js/runtime/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPost } from '@funglr/shared';
+import { createPost, getSessionUserId } from '@funglr/shared';
 import ComposeText from './exposed/ComposeText';
 import ComposeImage from './exposed/ComposeImage';
+import ComposeAudio from './exposed/ComposeAudio';
 
 vi.mock('@funglr/shared', async importOriginal => ({
   ...(await importOriginal<typeof import('@funglr/shared')>()),
   createPost: vi.fn(async () => ({})),
-  getSessionUserId: () => 'u1',
+  getSessionUserId: vi.fn(() => 'u1'),
 }));
 
 function mount(element: JSX.Element) {
@@ -61,6 +62,53 @@ describe('ComposeForm text', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await screen.findByText('dashboard page');
     expect(createPost).toHaveBeenCalledTimes(1);
+    expect(createPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'text',
+        authorId: 'u1',
+        title: 'T',
+        subject: 'S',
+        body: 'B',
+      }),
+    );
+  });
+
+  it('trims Title and Subject before saving', async () => {
+    mount(<ComposeText />);
+    type('Title', '  T  ');
+    type('Subject', ' S ');
+    type('Body', 'B');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByText('dashboard page');
+    expect(createPost).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'T', subject: 'S' }),
+    );
+  });
+
+  it('shows an alert when createPost rejects, and clears it on the next submit', async () => {
+    vi.mocked(createPost).mockRejectedValueOnce(new Error('boom'));
+    mount(<ComposeText />);
+    type('Title', 'T');
+    type('Subject', 'S');
+    type('Body', 'B');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('The post could not be saved');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByText('dashboard page');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('refuses to post without a session user', async () => {
+    vi.mocked(getSessionUserId).mockReturnValueOnce(null as never);
+    mount(<ComposeText />);
+    type('Title', 'T');
+    type('Subject', 'S');
+    type('Body', 'B');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('You must be logged in to post');
+    expect(createPost).not.toHaveBeenCalled();
   });
 
   it('Cancel saves nothing', () => {
@@ -96,5 +144,52 @@ describe('ComposeForm image', () => {
       target: { files: [ok] },
     });
     expect(submitButton().disabled).toBe(false);
+  });
+});
+
+describe('ComposeForm image and audio payloads', () => {
+  it('sends the image file metadata and an empty body', async () => {
+    mount(<ComposeImage />);
+    type('Title', 'T');
+    type('Subject', 'S');
+    const ok = new File(['x'], 'a.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Image file'), {
+      target: { files: [ok] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByText('dashboard page');
+    expect(createPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'image',
+        authorId: 'u1',
+        title: 'T',
+        subject: 'S',
+        body: '',
+        file: { name: 'a.png', mime: 'image/png', size: 1, blob: ok },
+      }),
+    );
+  });
+});
+
+describe('ComposeForm audio', () => {
+  it('has an optional Body: Submit enables without it and the body is sent when given', async () => {
+    mount(<ComposeAudio />);
+    type('Title', 'T');
+    type('Subject', 'S');
+    const clip = new File(['x'], 'c.mp3', { type: 'audio/mpeg' });
+    fireEvent.change(screen.getByLabelText('Audio file'), {
+      target: { files: [clip] },
+    });
+    expect(submitButton().disabled).toBe(false);
+    type('Body', 'notes');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByText('dashboard page');
+    expect(createPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'audio',
+        body: 'notes',
+        file: { name: 'c.mp3', mime: 'audio/mpeg', size: 1, blob: clip },
+      }),
+    );
   });
 });

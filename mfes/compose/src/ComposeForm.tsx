@@ -30,6 +30,7 @@ export function ComposeForm({ kind }: { kind: PostKind }) {
   const [busy, setBusy] = useState(false);
 
   const onFile = (event: ChangeEvent<HTMLInputElement>) => {
+    setSubmitError(null);
     const picked = event.target.files?.[0] ?? null;
     const problem = picked ? fileProblem(kind, picked) : null;
     setFileError(problem);
@@ -44,6 +45,7 @@ export function ComposeForm({ kind }: { kind: PostKind }) {
     if (!valid || busy) {
       return;
     }
+    setSubmitError(null);
     if (!authorId) {
       setSubmitError('You must be logged in to post');
       return;
@@ -55,7 +57,7 @@ export function ComposeForm({ kind }: { kind: PostKind }) {
         authorId,
         title: title.trim(),
         subject: subject.trim(),
-        body: kind === 'text' ? body : '',
+        body: kind === 'image' ? '' : body,
         ...(file
           ? {
               file: {
@@ -98,16 +100,17 @@ export function ComposeForm({ kind }: { kind: PostKind }) {
           onChange={e => setSubject(e.target.value)}
         />
       </div>
-      {kind === 'text' ? (
+      {kind !== 'image' ? (
         <div>
-          <label htmlFor="compose-text-body">Body</label>
+          <label htmlFor={`compose-${kind}-body`}>Body</label>
           <textarea
-            id="compose-text-body"
+            id={`compose-${kind}-body`}
             value={body}
             onChange={e => setBody(e.target.value)}
           />
         </div>
-      ) : (
+      ) : null}
+      {kind !== 'text' ? (
         <div>
           <label htmlFor={`compose-${kind}-file`}>{FILE_LABEL[kind]}</label>
           <input
@@ -117,12 +120,16 @@ export function ComposeForm({ kind }: { kind: PostKind }) {
             onChange={onFile}
           />
         </div>
-      )}
+      ) : null}
       {alertText ? <p role="alert">{alertText}</p> : null}
       <button type="submit" disabled={!valid || busy}>
         Submit
       </button>
-      <button type="button" onClick={() => navigate('/dashboard')}>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => navigate('/dashboard')}
+      >
         Cancel
       </button>
     </form>
