@@ -1,6 +1,6 @@
 import { URL } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { callShared } from './helpers/shared';
 import { logIn, signUp } from './helpers/auth';
 
@@ -11,7 +11,10 @@ import { logIn, signUp } from './helpers/auth';
 // `callShared` (createUser, createPost, setSession, clearSession). `setSession` is the login setup and
 // `clearSession()` the logout setup for tests that do not act on login or logout. The actions under test (signup,
 // login, Log Out, link and button clicks, direct loads, reloads) are real Playwright actions or navigations.
-// Each remote's own content is recognised by its `data-remote="<remote>/<Module>"` marker.
+// A remote's own content is recognised by its `data-remote="<remote>/<Module>"` marker where it emits one; mfe_profiles
+// Profile and People and mfe_posts PostPage do not, so they are recognised by what they render (a heading, the
+// followers text, the PostCard marker of the post).
+// Seeded users are named `<first> Shell`.
 
 const FOOTER_TEXT = '© Copyright 2058, Funglr Corporation';
 const LOGGED_OUT_NAV = ['Home', 'About', 'Contact', 'SignUp', 'Login'];
@@ -26,6 +29,29 @@ function uniqueEmail(first: string): string {
 
 function remote(module: string): string {
   return `[data-remote="${module}"]`;
+}
+
+/** mfe_profiles/People: its level 1 heading. */
+function peopleContent(page: Page): Locator {
+  return page.getByRole('heading', { name: 'People', level: 1, exact: true });
+}
+
+/** mfe_profiles/Profile: the user's full name as heading, with its followers line. */
+async function expectProfileContent(
+  page: Page,
+  fullName: string,
+): Promise<void> {
+  await expect(
+    page.getByRole('heading', { name: fullName, level: 1, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/^\d+ followers$/)).toBeVisible();
+}
+
+/** mfe_posts/PostPage renders the PostCard of the post. */
+function postContent(page: Page, postId: string): Locator {
+  return page.locator(
+    `${remote('mfe_posts/PostCard')}[data-postid="${postId}"]`,
+  );
 }
 
 /** Setup: loads react and react-dom through the federation share scope before the first callShared. */
@@ -96,10 +122,56 @@ async function expectLoggedInChrome(page: Page): Promise<void> {
   await expect(page.getByText(FOOTER_TEXT)).toHaveCount(0);
 }
 
-/** Records the pathname of every main-frame navigation (including history replace) from now on. */
-function trackPaths(page: Page): string[] {
-  const visited = trackPaths(page);
+/**
+ * Records the pathname of every main-frame navigation from now on and returns the live list (read it after the
+ * action). Two real-browser sources feed it: Playwright's `framenavigated` (loads and history changes) and a page
+ * script that wraps history.pushState and history.replaceState, so a client-side redirect through another path is
+ * seen as well. The wrapper is installed in the current document and in every later one.
+ */
+async function trackPaths(page: Page): Promise<string[]> {
+  const visited: string[] = [];
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) {
+      visited.push(new URL(frame.url()).pathname);
+    }
+  });
+  await page.exposeFunction('funglrRecordPath', (pathname: string) => {
+    visited.push(pathname);
+  });
+  const hookHistory = () => {
+    const w = window as unknown as {
+      funglrHistoryHooked?: boolean;
+      funglrRecordPath: (pathname: string) => void;
+    };
+    if (w.funglrHistoryHooked) {
+      return;
+    }
+    w.funglrHistoryHooked = true;
+    const wrap = (original: History['pushState']): History['pushState'] =>
+      function wrapped(this: History, data, unused, url) {
+        original.call(this, data, unused, url);
+        w.funglrRecordPath(window.location.pathname);
+      };
+    history.pushState = wrap(history.pushState);
+    history.replaceState = wrap(history.replaceState);
+  };
+  await page.addInitScript(hookHistory);
+  await page.evaluate(hookHistory);
   return visited;
+}
+
+async function expectVisible(locator: Locator): Promise<void> {
+  await expect(locator).toBeVisible();
+}
+
+/** A URL whose pathname is exactly `path` (query and hash allowed). */
+function urlEndingWith(path: string): RegExp {
+  return new RegExp(
+    `^https?://[^/]+${path.replace(
+      /[.*+?^${}()|[\]\\/]/g,
+      '\\$&',
+    )}(\\?.*)?(#.*)?$`,
+  );
 }
 
 async function storedSession(page: Page): Promise<string | null> {
@@ -131,10 +203,10 @@ test('2 logged-in nav shows Profile page, User Dashboard, People and Log Out, an
   await expectLoggedInChrome(page);
   await page.getByRole('link', { name: 'People', exact: true }).click();
   await expect(page).toHaveURL(/\/people$/);
-  await expect(page.locator(remote('mfe_profiles/People'))).toBeVisible();
+  await expect(peopleContent(page)).toBeVisible();
   await page.getByRole('link', { name: 'Profile page', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/user/${id}$`));
-  await expect(page.locator(remote('mfe_profiles/Profile'))).toBeVisible();
+  await expectProfileContent(page, 'Nina Shell');
   await expectLoggedInChrome(page);
 });
 
@@ -161,18 +233,39 @@ test('3 guarded routes redirect: logged out to /login, logged in away from /logi
     await page.goto(path);
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.locator(remote('mfe_feed/Dashboard'))).toBeVisible();
+    await expectLoggedInChrome(page);
   }
 });
 
-test('4 / and an unknown path redirect to /home', async ({ page }) => {
+test('4 / and an unknown path redirect to /home, logged out and logged in', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator(remote('mfe_entry/Home'))).toBeVisible();
-  for (const path of ['/no-such-page', '/compose/video', '/user']) {
+  const unknown = ['/no-such-page', '/compose/video', '/user'];
+  for (const path of unknown) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.locator(remote('mfe_entry/Home'))).toBeVisible();
   }
+  const id = await createUser(page, 'Hana');
+  await callShared(page, 'setSession', id);
+  for (const path of ['/', ...unknown]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.locator(remote('mfe_entry/Home'))).toBeVisible();
+    await expectLoggedInChrome(page);
+  }
+  await page.goto('/dashboard');
+  await expect(page.locator(remote('mfe_feed/Dashboard'))).toBeVisible();
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: 'Funglr', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.locator(remote('mfe_entry/Home'))).toBeVisible();
+  await expectLoggedInChrome(page);
 });
 
 test('6 the session survives a reload and a fresh load of another route', async ({
@@ -187,29 +280,40 @@ test('6 the session survives a reload and a fresh load of another route', async 
   await expectLoggedInChrome(page);
   await page.goto('/people');
   await expect(page).toHaveURL(/\/people$/);
-  await expect(page.locator(remote('mfe_profiles/People'))).toBeVisible();
+  await expect(peopleContent(page)).toBeVisible();
   expect(await storedSession(page)).toContain(id);
 });
 
 type Access = 'all' | 'logged-out' | 'logged-in';
+type Ids = { userId: string; postId: string };
 
-// [title, remote module, access]; `<id>` is replaced by the seeded user or post id.
-const ROUTES: Array<[string, string, Access]> = [
-  ['/home', 'mfe_entry/Home', 'all'],
-  ['/about', 'mfe_entry/About', 'all'],
-  ['/contact', 'mfe_entry/Contact', 'all'],
-  ['/signup', 'mfe_entry/Signup', 'logged-out'],
-  ['/login', 'mfe_entry/Login', 'logged-out'],
-  ['/dashboard', 'mfe_feed/Dashboard', 'logged-in'],
-  ['/compose/text', 'mfe_compose/ComposeText', 'logged-in'],
-  ['/compose/image', 'mfe_compose/ComposeImage', 'logged-in'],
-  ['/compose/audio', 'mfe_compose/ComposeAudio', 'logged-in'],
-  ['/user/<id>', 'mfe_profiles/Profile', 'logged-in'],
-  ['/people', 'mfe_profiles/People', 'logged-in'],
-  ['/post/<id>', 'mfe_posts/PostPage', 'logged-in'],
+type Content = (page: Page, ids: Ids) => Promise<void>;
+const marked =
+  (module: string): Content =>
+  page =>
+    expectVisible(page.locator(remote(module)));
+
+// [title, access, what the route renders]; `<id>` in a title is the seeded user or post id.
+const ROUTES: Array<[string, Access, Content]> = [
+  ['/home', 'all', marked('mfe_entry/Home')],
+  ['/about', 'all', marked('mfe_entry/About')],
+  ['/contact', 'all', marked('mfe_entry/Contact')],
+  ['/signup', 'logged-out', marked('mfe_entry/Signup')],
+  ['/login', 'logged-out', marked('mfe_entry/Login')],
+  ['/dashboard', 'logged-in', marked('mfe_feed/Dashboard')],
+  ['/compose/text', 'logged-in', marked('mfe_compose/ComposeText')],
+  ['/compose/image', 'logged-in', marked('mfe_compose/ComposeImage')],
+  ['/compose/audio', 'logged-in', marked('mfe_compose/ComposeAudio')],
+  ['/user/<id>', 'logged-in', page => expectProfileContent(page, 'Dora Shell')],
+  ['/people', 'logged-in', page => expectVisible(peopleContent(page))],
+  [
+    '/post/<id>',
+    'logged-in',
+    (page, ids) => expectVisible(postContent(page, ids.postId)),
+  ],
 ];
 
-for (const [title, module, access] of ROUTES) {
+for (const [title, access, expectContent] of ROUTES) {
   test(`7 ${title} direct load and reload`, async ({ page }) => {
     await openShell(page);
     const userId = await createUser(page, 'Dora');
@@ -223,15 +327,20 @@ for (const [title, module, access] of ROUTES) {
     if (access === 'logged-in') {
       await callShared(page, 'setSession', userId);
     }
-    const path = title
-      .replace('/user/<id>', `/user/${userId}`)
-      .replace('/post/<id>', `/post/${post.id}`);
+    const path = title.replace(
+      '<id>',
+      title.startsWith('/user') ? userId : post.id,
+    );
+    const ids = { userId, postId: post.id };
     await page.goto(path);
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.locator(remote(module))).toBeVisible();
+    await expect(page).toHaveURL(urlEndingWith(path));
+    await expectContent(page, ids);
     await page.reload();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.locator(remote(module))).toBeVisible();
+    await expect(page).toHaveURL(urlEndingWith(path));
+    await expectContent(page, ids);
+    if (access === 'logged-in') {
+      await expectLoggedInChrome(page);
+    }
   });
 }
 
@@ -239,7 +348,7 @@ test('9 signup through the composed build ends on /user/<id>', async ({
   page,
 }) => {
   await openShell(page);
-  const visited = trackPaths(page);
+  const visited = await trackPaths(page);
   await signUp(page, {
     firstName: 'Sadie',
     lastName: 'Signup',
@@ -251,7 +360,7 @@ test('9 signup through the composed build ends on /user/<id>', async ({
   expect(id).not.toBe('');
   expect(visited).not.toContain('/dashboard');
   expect(await storedSession(page)).toContain(id);
-  await expect(page.locator(remote('mfe_profiles/Profile'))).toBeVisible();
+  await expectProfileContent(page, 'Sadie Signup');
   await expectLoggedInChrome(page);
 });
 
@@ -269,12 +378,12 @@ test('12 login through the composed build ends on /user/<id> without a detour th
     throw new Error(`createUser refused the seed user: ${created}`);
   }
   expect(await storedSession(page)).toBeNull();
-  const visited = trackPaths(page);
+  const visited = await trackPaths(page);
   await logIn(page, { email, password: 'login-pass-1' });
   await expect(page).toHaveURL(new RegExp(`/user/${created.id}$`));
   expect(visited).not.toContain('/dashboard');
   expect(await storedSession(page)).toContain(created.id);
-  await expect(page.locator(remote('mfe_profiles/Profile'))).toBeVisible();
+  await expectProfileContent(page, 'Lena Login');
   await expectLoggedInChrome(page);
 });
 
