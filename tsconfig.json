@@ -3,12 +3,25 @@
   "compilerOptions": {
     "declaration": false,
     "jsx": "preserve",
-    "baseUrl": "./",
+    "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@shared/*": ["./shared/*"]
+      "@funglr/contract": [
+        "./packages/contract/src/index.ts"
+      ],
+      "@funglr/contract/*": [
+        "./packages/contract/*"
+      ]
     }
   },
-  "include": ["src", "shared", "config", "modern.config.ts"],
-  "exclude": ["**/node_modules"]
+  "include": [
+    "packages/*/src",
+    "packages/*/tests",
+    "packages/*/*.ts",
+    "e2e",
+    "playwright.config.ts"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/dist"
+  ]
 }
