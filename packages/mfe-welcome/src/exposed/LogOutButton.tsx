@@ -1,6 +1,17 @@
-import { Stub } from '../stub';
+import { useNavigate } from '@modern-js/runtime/router';
+import { endSession } from '@funglr/contract';
 
-// Stub: the welcome unit makes this the "Log Out" button (behaviour 13).
 export default function LogOutButton() {
-  return <Stub name="funglr_welcome/LogOutButton" />;
+  const navigate = useNavigate();
+  const logOut = () => {
+    // Navigate first, end the session in the same tick: the guard reads the
+    // session on arrival, so this lands on /home and never on /login.
+    navigate('/home');
+    endSession();
+  };
+  return (
+    <button type="button" onClick={logOut}>
+      Log Out
+    </button>
+  );
 }
