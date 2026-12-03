@@ -4,7 +4,7 @@ Modern.js 2.x + module federation rebuild of Funglr. This report follows brief s
 
 ## Start and end
 - Start: the owner-logged kickoff time (kept by the owner, not by Team B). Supporting records: task XDE-48 created 2026-12-03T04:49:42Z; Team B task start 2026-12-03T04:50Z (`records/timeline.md`).
-- End: the commit that contains this report. Final commit: to be declared by the orchestrator in its report. The grader's clean-clone run decides whether it passes.
+- End: the final commit is the tip of `ab/team-b` after the last records merge, declared by the orchestrator in its final report. The grader's clean-clone run decides whether it passes.
 - Last product merge: PR #10 at `7d7c90c`, 2026-12-03T07:20:31Z. This report (unit U8) started 07:21Z.
 
 ## What was built
@@ -44,9 +44,10 @@ Sources: `records/timeline.md` rows for U7 (07:08:18Z, 07:15Z, 07:20Z) and the U
 | `packages/mfe-*/dist/remoteEntry.js` | 6 | U7 run; re-checked by me |
 | Step 8, 6 standalone serves | all 6 answer | U7 verifier, timeline 07:20Z |
 | 1-35 line-by-line read of the e2e tests | OK, 3 minor gaps (below) | U7 verifier |
+| Step 9, README | fresh-reader (Haiku) run; first run blocked at step 8 (no seeded id), fixed in this commit, re-run by the orchestrator | orchestrator check of U8 |
 | Earlier gates | U1 23/23, U2 33/33, U5 40/40 (agent report), U3 50/50, U4 57/57, U6 66/66 | timeline 06:38Z-06:57Z |
 
-Per-unit Phase B gates went red first in three units and were fixed in each unit's own test files (U3: one selector; U4: three e2e races; U6: one regex) before merging; see "Rework".
+Per-unit Phase B gates went red first in three units and were fixed in each unit's own test files (U3: one selector; U4: three e2e races; U6: one regex) before merging; see the Rework bullet in "Process summary".
 
 U8 gate run by me (worktree `wt-report`, build through `bin/with-slot.sh`): see the end of this file, section "U8 gate".
 
@@ -71,16 +72,16 @@ Other limits: `.nvmrc` holds `24` (brief: Node 24.18.0; the host's Node is 24.18
 
 ## Process summary
 - Plan first: the architect (Opus) ran a federation spike, then wrote `plan/architecture.md`, `plan/dispatch-plan.md`, `plan/open-questions.md` (D1-D27). Reviews of the plan: doc-reviewer (1 Blocking, 3 Medium, 15 Advisory), Revision 1, fix-verifier CLEAN, a blind read (0 Blocking, 7 Medium), Revision 2. Plan merged as PR #1.
-- Units: U0a foundation (Opus), U0b harness, U1-U6 feature MFEs in parallel (Sonnet, 3-slot build semaphore `bin/with-slot.sh`), U7 e2e audit and clean-clone bar run, U8 this report.
+- Units: U0a foundation (Opus), U0b harness, U1-U6 feature MFEs in parallel (Sonnet, 3-slot build semaphore `bin/with-slot.sh`, an orchestrator-side build lock kept outside the repo: not part of the product and not needed by a grader), U7 e2e audit and clean-clone bar run, U8 this report.
 - Each unit: build, then an independent verifier (separate Sonnet instance, own port), then review, then a Phase B merge gate (rebuild from the merged tree, then e2e of merged specs), then merge by PR into `ab/team-b` in the fixed order welcome, compose, people, posts, comments, feed (D22). PRs #1-#10: `records/prs.md`.
 - Review rungs: U0a got the 6-seat `pr-review` panel (0 Blocking, 4 Medium, all fixed, then a confirm read and a blind check at 0/0); U1-U6 got a single-agent `code-review` (medium) plus verifier and e2e gate (orchestrator choice, `records/decisions.md`, 06:05Z, for cost; U0a's panel cost about 0.9M tokens); U4's 2 Medium were fixed and confirmed.
-- Decisions taken without the owner (owner asleep, 05:04:48Z instruction): D1-D24 in the plan, D25 (dev output to `dist-dev/`), the review-rung choice, D27 (e2e for the brief's Data paragraph): `records/decisions.md`.
+- Decisions taken without the owner (owner asleep, 05:04:48Z instruction): D1-D27 (D1-D24 in `plan/open-questions.md`; D25 and D27 in `records/decisions.md`), D25 (dev output to `dist-dev/`), the review-rung choice, D27 (e2e for the brief's Data paragraph): `records/decisions.md`.
 - Incidents (`records/incidents.md`):
   1. Orchestrator run interrupted 05:01:24Z (adapter failure); the architect's plan was lost; effect: about 10 minutes of Opus work lost, spike kept, re-clone and re-dispatch.
   2. Run 7453e9c9 cancelled by the operator 05:04:52Z; effect: architect again lost before writing; the plan was then written section by section.
-  3. Plan rework after review (Blocking: merge-order gates could not pass); effect: Revision 1, U0 split into U0a/U0b, merge order changed.
+  3. Plan rework after review, 2026-12-03T05:21Z to 05:35Z (Blocking: merge-order gates could not pass); effect: Revision 1, U0 split into U0a/U0b, merge order changed.
   4. A U0a verifier ran a broad `pkill -f` at about 06:11Z; effect: none on Team B work, impact outside Team B unknown; later briefs say stop servers by PID or port.
-- Rework: plan Revisions 1 and 2; U0a D25 and review fixes (4 Medium); U4 Medium fixes (2 failure-path tests); gate fixes for U3, U4, U6 (e2e selector, three races, a regex); U7 added coverage for 22, 34 and (D27) 19, 35, 33.
+- Rework (UTC from `records/timeline.md`): plan Revision 1 (05:23Z-05:28Z) and Revision 2 (05:32Z-05:35Z); U0a D25 (05:54Z) and review fixes for 4 Medium (06:03Z-06:07:42Z); U4 Medium fixes, 2 failure-path tests (06:41Z); gate fixes for U3 (06:47:33Z, one selector), U4 (06:52:04Z, three races), U6 (06:57:20Z, one regex); U7 coverage for 22 and 34 (07:08:18Z) and, from D27, 19, 35 and 33 (07:09Z-07:15Z).
 - Not done: the plan's haiku "fresh reader" README run and the `doc-reviewer` pass on README/AB-REPORT are the orchestrator's U8 verification steps; they are not part of this unit.
 
 ## Where every record lives

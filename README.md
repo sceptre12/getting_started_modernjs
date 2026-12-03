@@ -12,7 +12,7 @@ shared data contract (`packages/contract`). All data lives in browser storage
   through corepack. Every command below spells `corepack pnpm@9.15.9` so no global pnpm is needed.
 - A free port 42000 (the composed app), plus 42021-42026 for standalone runs.
 
-## From a clean clone to the bar (steps 1-7)
+## Steps 1-7: from a clean clone to the bar
 
 ```sh
 git clone --single-branch --branch ab/team-b https://github.com/sceptre12/getting_started_modernjs
@@ -67,7 +67,21 @@ that schema. Get data first, in one of two ways:
    port with `PORT=42000 APP=mfe-<name> corepack pnpm@9.15.9 serve:mfe`. It reads the same
    `http://localhost:42000` storage.
 
-Run the MFE sections from the repo root (after `corepack pnpm@9.15.9 build`).
+Run the MFE sections from the repo root (after `corepack pnpm@9.15.9 build`). `PORT=<n>` also works with
+`serve:mfe` to pick another port (for example `PORT=42049 APP=mfe-posts corepack pnpm@9.15.9 serve:mfe`); the
+standalone ports below are the defaults. Open each URL in a browser; no script is needed.
+
+Seeded demo data ("Seed demo data" creates it; password for all three users is
+`funglr-demo`, and "Sign in as demo user" signs in as Ada):
+
+| User id | Name | Posts (id: title) |
+|---|---|---|
+| `demo-ada` | Ada Lovelace | `demo-post-text`: "Notes on the Analytical Engine" |
+| `demo-ben` | Ben Okafor | `demo-post-image`: "A very small picture"; `demo-post-text-2`: "Hello from Ben" |
+| `demo-cleo` | Cleo Ruiz | `demo-post-audio`: "A short tone" |
+
+Ada follows Ben and Cleo, Ben follows Ada, `demo-post-text` has one comment ("Lovely notes.")
+from Ben. An id that is not in storage (for example `/post/x`) shows "Post not found".
 
 ### mfe-welcome (standalone port 42021)
 
@@ -76,8 +90,9 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/home`, `/about`, `/contact`, `/signup`, `/login` (exposes `LogOutButton`, used by the shell nav).
+- Open `http://localhost:42021/login`: the login form. After "Sign in as demo user" the bar shows you signed in; `/home`, `/about` and `/contact` (same port) show the page content. To try the form itself, sign up at `/signup`, or log in with the email address `ada@demo.funglr` and password `funglr-demo`.
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-welcome build`
-- Run alone: `APP=mfe-welcome corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42021`; open `http://localhost:42021/login`.
+- Run alone: `APP=mfe-welcome corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42021`.
   (Also `cd packages/mfe-welcome && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-welcome && corepack pnpm@9.15.9 dev` on port 42011.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-welcome test`
@@ -89,8 +104,9 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/compose/text`, `/compose/image`, `/compose/audio`.
+- Open `http://localhost:42022/compose/image` (also `/compose/text`, `/compose/audio`): the compose form for that kind. It needs the signed-in demo user; a new post is saved as Ada.
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-compose build`
-- Run alone: `APP=mfe-compose corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42022`; open `http://localhost:42022/compose/image`.
+- Run alone: `APP=mfe-compose corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42022`.
   (Also `cd packages/mfe-compose && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-compose && corepack pnpm@9.15.9 dev` on port 42012.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-compose test`
@@ -102,8 +118,9 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/post/:postId`.
+- Open `http://localhost:42023/post/demo-post-text`: the post page for "Notes on the Analytical Engine" by Ada Lovelace. Also try `/post/demo-post-image` (Ben, with its picture) and `/post/demo-post-audio` (Cleo, with an audio player). `/post/x` shows "Post not found" (no such id).
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-posts build`
-- Run alone: `APP=mfe-posts corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42023`; open `http://localhost:42023/post/<id>` (open a post from a card heading, or use any id).
+- Run alone: `APP=mfe-posts corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42023`.
   (Also `cd packages/mfe-posts && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-posts && corepack pnpm@9.15.9 dev` on port 42013.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-posts test`
@@ -115,8 +132,9 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: none in the composed app (it exposes `CommentThread`, mounted inside post cards); standalone it serves `/`, a list of posts from storage, each with its comment thread.
+- Open `http://localhost:42024/`: a list of the 4 seeded posts (title and author name), each with its comment thread. "Notes on the Analytical Engine" has Ben's comment "Lovely notes."; the others have none.
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-comments build`
-- Run alone: `APP=mfe-comments corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42024`; open `http://localhost:42024/`.
+- Run alone: `APP=mfe-comments corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42024`.
   (Also `cd packages/mfe-comments && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-comments && corepack pnpm@9.15.9 dev` on port 42014.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-comments test`
@@ -128,8 +146,9 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/user/:userId`, `/people`.
+- Open `http://localhost:42025/people`: the people list (Ada, Ben, Cleo). Open `http://localhost:42025/user/demo-ben`: Ben's profile with his posts and follower counts (Ada follows Ben; as Ada you see a Follow/Unfollow button). `/user/demo-ada` is your own profile, with no Follow button.
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-people build`
-- Run alone: `APP=mfe-people corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42025`; open `http://localhost:42025/people`.
+- Run alone: `APP=mfe-people corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42025`.
   (Also `cd packages/mfe-people && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-people && corepack pnpm@9.15.9 dev` on port 42015.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-people test`
@@ -141,11 +160,16 @@ Data first: click "Seed demo data", then "Sign in as demo user" (or serve it wit
 storage contract, D4).
 
 - Owned routes: `/dashboard`.
+- Open `http://localhost:42026/dashboard`: the compose bar and the feed of Ada's own posts and the posts of the people she follows, newest first: all 4 seeded posts ("Notes on the Analytical Engine", "A very small picture", "A short tone", "Hello from Ben").
 - Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-feed build`
-- Run alone: `APP=mfe-feed corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42026`; open `http://localhost:42026/dashboard`.
+- Run alone: `APP=mfe-feed corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42026`.
   (Also `cd packages/mfe-feed && corepack pnpm@9.15.9 serve`.)
 - Dev server: `cd packages/mfe-feed && corepack pnpm@9.15.9 dev` on port 42016.
 - Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-feed test`
+
+## Step 9: this README
+
+This file is step 9: it takes a new reader from a clean clone to steps 1-8.
 
 ## Development servers and ports
 
