@@ -1,20 +1,27 @@
-import { lazy } from 'react';
 import { useParams } from '@modern-js/runtime/router';
-import { RemoteBoundary } from '@funglr/contract';
-import { Stub } from '../stub';
+import { get, useLiveQuery, useSession } from '@funglr/contract';
+import PostCard from './PostCard';
 
-const CommentThread = lazy(() => import('funglr_comments/CommentThread'));
-
-// Stub: also mounts the comments remote, so the posts -> comments edge is
-// exercised from the foundation on.
+// /post/:postId (34): one card with every comment open and every action.
 export default function PostPage() {
   const { postId = '' } = useParams();
+  const session = useSession();
+  const found = useLiveQuery(
+    ['posts'],
+    async () => ({ post: await get('posts', postId) }),
+    [postId],
+  );
+
+  if (!session) {
+    return <p>Sign in required</p>;
+  }
+  if (!found) {
+    return <p>Loading...</p>;
+  }
+  if (!found.post) {
+    return <p>Post not found</p>;
+  }
   return (
-    <>
-      <Stub name="funglr_posts/PostPage" detail={`postId=${postId}`} />
-      <RemoteBoundary>
-        <CommentThread postId={postId} postAuthorId="" expanded />
-      </RemoteBoundary>
-    </>
+    <PostCard item={{ post: found.post, at: found.post.createdAt }} expanded />
   );
 }
