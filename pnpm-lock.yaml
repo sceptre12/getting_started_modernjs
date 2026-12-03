@@ -26,7 +26,7 @@ importers:
         version: 2.58.2(typescript@5.0.4)
       '@modern-js/app-tools':
         specifier: 2.58.2
-        version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
+        version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
       '@modern-js/eslint-config':
         specifier: 2.58.2
         version: 2.58.2(typescript@5.0.4)
@@ -35,10 +35,7 @@ importers:
         version: 2.58.2
       '@module-federation/enhanced':
         specifier: 2.9.5
-        version: 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
+        version: 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0)
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -80,7 +77,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/compose:
     dependencies:
@@ -100,9 +97,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -120,7 +114,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/engage:
     dependencies:
@@ -140,9 +134,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -160,7 +151,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/entry:
     dependencies:
@@ -180,9 +171,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -200,7 +188,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/feed:
     dependencies:
@@ -220,9 +208,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -240,7 +225,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/posts:
     dependencies:
@@ -260,9 +245,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -280,7 +262,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   mfes/profiles:
     dependencies:
@@ -300,9 +282,6 @@ importers:
       '@modern-js/app-tools':
         specifier: 2.58.2
         version: 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)
-      '@module-federation/modern-js':
-        specifier: 2.9.5
-        version: 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.0.11)(@types/react@18.0.38)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -320,7 +299,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
   packages/shared:
     devDependencies:
@@ -353,7 +332,7 @@ importers:
         version: 5.0.4
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+        version: 5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
 
 packages:
 
@@ -1478,19 +1457,6 @@ packages:
   '@module-federation/bridge-react-webpack-plugin@2.9.5':
     resolution: {integrity: sha512-VZp6YfOT2l860lenO3CeWEOvQCulovfPZ2Cwh3FmgGh3pe56t2AwEvPdxJSNLGAZH3uwBQyVQ5O0xeUcHqzZWg==}
 
-  '@module-federation/bridge-react@2.9.5':
-    resolution: {integrity: sha512-Ik6OGYQ2msfwSTMSSzKh0o/c3ag7vfJ9JwNEjW67E/tFkR4KAjnTRY46B+nCWdMTz2t7jPxNFweJwJHyOuVw5Q==}
-    peerDependencies:
-      react: '>=16.9.0'
-      react-dom: '>=16.9.0'
-      react-router: ^6 || ^7
-      react-router-dom: ^4 || ^5 || ^6 || ^7
-    peerDependenciesMeta:
-      react-router:
-        optional: true
-      react-router-dom:
-        optional: true
-
   '@module-federation/cli@2.9.5':
     resolution: {integrity: sha512-DoJ1m1YhN3gmt1ii8V2t9JnBeTvT+ECfu8s/++r7IO6BJWIb+vYYxpiFVj2o2zvsJI7F0oJEpZSimQMhuqcHBA==}
     engines: {node: '>=16.0.0'}
@@ -1533,43 +1499,6 @@ packages:
 
   '@module-federation/manifest@2.9.5':
     resolution: {integrity: sha512-RGUJQ7bX2cRiaKulaSnpXuZ4sY9KUD5vyUZDynB9UCalZXsCDVVa/EQGbAS4yMU1zEWcWOKfdi2ziAc6MnOB9Q==}
-
-  '@module-federation/modern-js@2.9.5':
-    resolution: {integrity: sha512-XHPL2GF80Z6RgThJ7aXt2WbvbzQGKcWSDcWIa0v8maORrsOAYXV3VZUFl6PNR3XrJmdy8WERyZ7VdHRKTGUPPw==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      react: '>=17'
-      react-dom: '>=17'
-      react-router: ^7
-      react-router-dom: ^4 || ^5 || ^6 || ^7
-      typescript: ^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
-      vue-tsc: ^1.0.24
-    peerDependenciesMeta:
-      react-router:
-        optional: true
-      react-router-dom:
-        optional: true
-      typescript:
-        optional: true
-      vue-tsc:
-        optional: true
-
-  '@module-federation/node@2.7.55':
-    resolution: {integrity: sha512-4llUvJf4XZuOWFDdza8eaq4BA1h12dhSE1zzTj0klKgt6iXCXOxC0TTAClPXSTEHokJQ0wXolLJrmZ56kVHHOA==}
-    peerDependencies:
-      webpack: ^5.40.0
-    peerDependenciesMeta:
-      webpack:
-        optional: true
-
-  '@module-federation/rsbuild-plugin@2.9.5':
-    resolution: {integrity: sha512-7mvx5s1zGNW7qIjRSR0zumaFPiW7OfmMrr2N46CQSL54J7WvFIcnXLAsdW4dEfySPoEQfa5lTf/ccadsEP/4fA==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      '@rsbuild/core': ^1.3.21 || ^2.0.0-0
-    peerDependenciesMeta:
-      '@rsbuild/core':
-        optional: true
 
   '@module-federation/rspack@2.9.5':
     resolution: {integrity: sha512-7zV79k+13kg0IvWHNbNaVEgXzs9pCeySzUD+jWVbpqCc/MRKpRhq5QqK1HyVPBKa4MXoN6ka/QP7TTnavTZOhg==}
@@ -5960,7 +5889,7 @@ snapshots:
       '@babel/traverse': 7.25.4
       '@babel/types': 7.25.4
       convert-source-map: 2.0.0
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       gensync: 1.0.0-beta.2
       json5: 2.2.3
       semver: 6.3.1
@@ -6032,7 +5961,7 @@ snapshots:
       '@babel/core': 7.25.2
       '@babel/helper-compilation-targets': 7.25.2
       '@babel/helper-plugin-utils': 7.24.8
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       lodash.debounce: 4.0.8
       resolve: 1.22.8
     transitivePeerDependencies:
@@ -6852,7 +6781,7 @@ snapshots:
       '@babel/parser': 7.25.4
       '@babel/template': 7.25.0
       '@babel/types': 7.25.4
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       globals: 11.12.0
     transitivePeerDependencies:
       - supports-color
@@ -6978,7 +6907,7 @@ snapshots:
   '@eslint/eslintrc@2.1.4':
     dependencies:
       ajv: 6.12.6
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       espree: 9.6.1
       globals: 13.24.0
       ignore: 5.3.2
@@ -6996,7 +6925,7 @@ snapshots:
   '@humanwhocodes/config-array@0.11.14':
     dependencies:
       '@humanwhocodes/object-schema': 2.0.3
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       minimatch: 3.1.2
     transitivePeerDependencies:
       - supports-color
@@ -7155,66 +7084,6 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.1
       redux: 4.2.1
-
-  '@modern-js/app-tools@2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)':
-    dependencies:
-      '@babel/parser': 7.25.4
-      '@babel/traverse': 7.25.4
-      '@babel/types': 7.25.4
-      '@modern-js/core': 2.58.2
-      '@modern-js/node-bundle-require': 2.58.2
-      '@modern-js/plugin': 2.58.2
-      '@modern-js/plugin-data-loader': 2.58.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      '@modern-js/plugin-i18n': 2.58.2
-      '@modern-js/plugin-lint': 2.58.2(eslint@8.57.0)
-      '@modern-js/prod-server': 2.58.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      '@modern-js/rsbuild-plugin-esbuild': 2.58.2
-      '@modern-js/server': 2.58.2(@babel/traverse@7.25.4)(@rsbuild/core@1.0.1-beta.14)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(tsconfig-paths@4.2.0)
-      '@modern-js/server-core': 2.58.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      '@modern-js/server-utils': 2.58.2(@babel/traverse@7.25.4)(@rsbuild/core@1.0.1-beta.14)
-      '@modern-js/types': 2.58.2
-      '@modern-js/uni-builder': 2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(esbuild@0.17.19)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(type-fest@0.21.3)(typescript@5.0.4)
-      '@modern-js/utils': 2.58.2
-      '@rsbuild/core': 1.0.1-beta.14
-      '@rsbuild/plugin-node-polyfill': 1.0.4(@rsbuild/core@1.0.1-beta.14)
-      '@swc/helpers': 0.5.3
-      '@vercel/nft': 0.26.5(encoding@0.1.13)
-      es-module-lexer: 1.5.4
-      esbuild: 0.17.19
-      esbuild-register: 3.6.0(esbuild@0.17.19)
-      flatted: 3.3.1
-      mlly: 1.7.1
-      pkg-types: 1.2.0
-      std-env: 3.7.0
-    transitivePeerDependencies:
-      - '@parcel/css'
-      - '@rspack/core'
-      - '@swc/core'
-      - '@swc/css'
-      - '@types/webpack'
-      - bufferutil
-      - clean-css
-      - csso
-      - debug
-      - devcert
-      - encoding
-      - eslint
-      - lightningcss
-      - react
-      - react-dom
-      - sockjs-client
-      - styled-components
-      - supports-color
-      - ts-node
-      - tsconfig-paths
-      - type-fest
-      - typescript
-      - uglify-js
-      - utf-8-validate
-      - webpack-cli
-      - webpack-dev-server
-      - webpack-hot-middleware
-      - webpack-plugin-serve
 
   '@modern-js/app-tools@2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(encoding@0.1.13)(eslint@8.57.0)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(tsconfig-paths@4.2.0)(type-fest@0.21.3)(typescript@5.0.4)':
     dependencies:
@@ -7504,81 +7373,6 @@ snapshots:
 
   '@modern-js/types@2.58.2': {}
 
-  '@modern-js/uni-builder@2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(esbuild@0.17.19)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(type-fest@0.21.3)(typescript@5.0.4)':
-    dependencies:
-      '@babel/core': 7.25.2
-      '@babel/preset-react': 7.24.7(@babel/core@7.25.2)
-      '@babel/types': 7.25.4
-      '@modern-js/babel-preset': 2.58.2(@rsbuild/core@1.0.1-beta.14)
-      '@modern-js/utils': 2.58.2
-      '@pmmmwh/react-refresh-webpack-plugin': 0.5.10(react-refresh@0.14.2)(type-fest@0.21.3)(webpack@5.94.0(esbuild@0.17.19))
-      '@rsbuild/core': 1.0.1-beta.14
-      '@rsbuild/plugin-assets-retry': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-babel': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-check-syntax': 1.0.1(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-css-minimizer': 1.0.2(@rsbuild/core@1.0.1-beta.14)(esbuild@0.17.19)(webpack@5.94.0(esbuild@0.17.19))
-      '@rsbuild/plugin-less': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-pug': 1.0.2(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-react': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-rem': 1.0.1(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-sass': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-source-build': 1.0.1(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-styled-components': 1.0.1(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-svgr': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)(typescript@5.0.4)
-      '@rsbuild/plugin-toml': 1.0.1(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-type-check': 1.0.1-beta.14(@rsbuild/core@1.0.1-beta.14)(esbuild@0.17.19)(typescript@5.0.4)
-      '@rsbuild/plugin-typed-css-modules': 1.0.2(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/plugin-yaml': 1.0.2(@rsbuild/core@1.0.1-beta.14)
-      '@rsbuild/webpack': 1.0.1-beta.14(esbuild@0.17.19)
-      '@swc/helpers': 0.5.3
-      autoprefixer: 10.4.19(postcss@8.4.41)
-      babel-loader: 9.1.3(@babel/core@7.25.2)(webpack@5.94.0(esbuild@0.17.19))
-      babel-plugin-import: 1.13.5
-      babel-plugin-styled-components: 1.13.3(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))
-      babel-plugin-transform-react-remove-prop-types: 0.4.24
-      browserslist: 4.23.1
-      cssnano: 6.0.1(postcss@8.4.41)
-      glob: 9.3.5
-      html-minifier-terser: 7.2.0
-      html-webpack-plugin: 5.5.3(webpack@5.94.0(esbuild@0.17.19))
-      lodash: 4.17.21
-      picocolors: 1.0.1
-      postcss: 8.4.41
-      postcss-custom-properties: 13.1.5(postcss@8.4.41)
-      postcss-flexbugs-fixes: 5.0.2(postcss@8.4.41)
-      postcss-font-variant: 5.0.0(postcss@8.4.41)
-      postcss-initial: 4.0.1(postcss@8.4.41)
-      postcss-media-minmax: 5.0.0(postcss@8.4.41)
-      postcss-nesting: 12.0.1(postcss@8.4.41)
-      postcss-page-break: 3.0.4(postcss@8.4.41)
-      react-refresh: 0.14.2
-      rspack-manifest-plugin: 5.0.0(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))
-      terser-webpack-plugin: 5.3.10(esbuild@0.17.19)(webpack@5.94.0(esbuild@0.17.19))
-      ts-deepmerge: 7.0.0
-      ts-loader: 9.4.4(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      webpack: 5.94.0(esbuild@0.17.19)
-      webpack-subresource-integrity: 5.1.0(html-webpack-plugin@5.5.3(webpack@5.94.0(esbuild@0.17.19)))(webpack@5.94.0(esbuild@0.17.19))
-    transitivePeerDependencies:
-      - '@parcel/css'
-      - '@rspack/core'
-      - '@swc/core'
-      - '@swc/css'
-      - '@types/webpack'
-      - clean-css
-      - csso
-      - esbuild
-      - lightningcss
-      - sockjs-client
-      - styled-components
-      - supports-color
-      - type-fest
-      - typescript
-      - uglify-js
-      - webpack-cli
-      - webpack-dev-server
-      - webpack-hot-middleware
-      - webpack-plugin-serve
-
   '@modern-js/uni-builder@2.58.2(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(esbuild@0.17.19)(styled-components@5.3.11(@babel/core@7.25.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0))(type-fest@0.21.3)(typescript@5.0.4)':
     dependencies:
       '@babel/core': 7.25.2
@@ -7665,14 +7459,6 @@ snapshots:
     dependencies:
       '@module-federation/sdk': 2.9.5
 
-  '@module-federation/bridge-react@2.9.5(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)':
-    dependencies:
-      '@module-federation/sdk': 2.9.5
-      react: 18.2.0
-      react-dom: 18.2.0(react@18.2.0)
-    optionalDependencies:
-      react-router-dom: 6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-
   '@module-federation/cli@2.9.5(typescript@5.0.4)':
     dependencies:
       '@module-federation/dts-plugin': 2.9.5(typescript@5.0.4)
@@ -7700,30 +7486,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@module-federation/enhanced@2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/bridge-react-webpack-plugin': 2.9.5
-      '@module-federation/cli': 2.9.5(typescript@5.0.4)
-      '@module-federation/dts-plugin': 2.9.5(typescript@5.0.4)
-      '@module-federation/error-codes': 2.9.5
-      '@module-federation/inject-external-runtime-core-plugin': 2.9.5(@module-federation/runtime-tools@2.9.5)
-      '@module-federation/managers': 2.9.5
-      '@module-federation/manifest': 2.9.5(typescript@5.0.4)
-      '@module-federation/rspack': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)
-      '@module-federation/runtime-tools': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      '@module-federation/webpack-bundler-runtime': 2.9.5
-      schema-utils: 4.5.0
-      tapable: 2.3.0
-    optionalDependencies:
-      typescript: 5.0.4
-      webpack: 5.94.0(esbuild@0.17.19)
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - bufferutil
-      - utf-8-validate
-
-  '@module-federation/enhanced@2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
+  '@module-federation/enhanced@2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0)':
     dependencies:
       '@module-federation/bridge-react-webpack-plugin': 2.9.5
       '@module-federation/cli': 2.9.5(typescript@5.0.4)
@@ -7740,7 +7503,7 @@ snapshots:
       tapable: 2.3.0
     optionalDependencies:
       typescript: 5.0.4
-      webpack: 5.94.0(esbuild@0.17.19)
+      webpack: 5.94.0
     transitivePeerDependencies:
       - '@rspack/core'
       - bufferutil
@@ -7766,132 +7529,6 @@ snapshots:
       - typescript
       - utf-8-validate
       - vue-tsc
-
-  '@module-federation/modern-js@2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/bridge-react': 2.9.5(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
-      '@module-federation/cli': 2.9.5(typescript@5.0.4)
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/node': 2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/rsbuild-plugin': 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/runtime': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      '@swc/helpers': 0.5.17
-      jiti: 2.4.2
-      react: 18.2.0
-      react-dom: 18.2.0(react@18.2.0)
-    optionalDependencies:
-      react-router-dom: 6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      typescript: 5.0.4
-    transitivePeerDependencies:
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - bufferutil
-      - utf-8-validate
-      - webpack
-
-  '@module-federation/modern-js@2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/bridge-react': 2.9.5(react-dom@18.2.0(react@18.2.0))(react-router-dom@6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
-      '@module-federation/cli': 2.9.5(typescript@5.0.4)
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/node': 2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/rsbuild-plugin': 2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/runtime': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      '@swc/helpers': 0.5.17
-      jiti: 2.4.2
-      react: 18.2.0
-      react-dom: 18.2.0(react@18.2.0)
-    optionalDependencies:
-      react-router-dom: 6.22.0(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      typescript: 5.0.4
-    transitivePeerDependencies:
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - bufferutil
-      - utf-8-validate
-      - webpack
-
-  '@module-federation/node@2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/runtime': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      encoding: 0.1.13
-      node-fetch: 2.7.0(encoding@0.1.13)
-      tapable: 2.3.0
-    optionalDependencies:
-      webpack: 5.94.0(esbuild@0.17.19)
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - bufferutil
-      - typescript
-      - utf-8-validate
-      - vue-tsc
-
-  '@module-federation/node@2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/runtime': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      encoding: 0.1.13
-      node-fetch: 2.7.0(encoding@0.1.13)
-      tapable: 2.3.0
-    optionalDependencies:
-      webpack: 5.94.0(esbuild@0.17.19)
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - bufferutil
-      - typescript
-      - utf-8-validate
-      - vue-tsc
-
-  '@module-federation/rsbuild-plugin@2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/node': 2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/sdk': 2.9.5
-    optionalDependencies:
-      '@rsbuild/core': 1.0.1-beta.14
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - bufferutil
-      - typescript
-      - utf-8-validate
-      - vue-tsc
-      - webpack
-
-  '@module-federation/rsbuild-plugin@2.9.5(@rsbuild/core@1.0.1-beta.14)(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))':
-    dependencies:
-      '@module-federation/enhanced': 2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/node': 2.7.55(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)(webpack@5.94.0(esbuild@0.17.19))
-      '@module-federation/sdk': 2.9.5
-    optionalDependencies:
-      '@rsbuild/core': 1.0.1-beta.14
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - bufferutil
-      - typescript
-      - utf-8-validate
-      - vue-tsc
-      - webpack
-
-  '@module-federation/rspack@2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11))(typescript@5.0.4)':
-    dependencies:
-      '@module-federation/bridge-react-webpack-plugin': 2.9.5
-      '@module-federation/dts-plugin': 2.9.5(typescript@5.0.4)
-      '@module-federation/inject-external-runtime-core-plugin': 2.9.5(@module-federation/runtime-tools@2.9.5)
-      '@module-federation/managers': 2.9.5
-      '@module-federation/manifest': 2.9.5(typescript@5.0.4)
-      '@module-federation/runtime-tools': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      '@rspack/core': 1.0.0-beta.5(@swc/helpers@0.5.11)
-    optionalDependencies:
-      typescript: 5.0.4
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
 
   '@module-federation/rspack@2.9.5(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17))(typescript@5.0.4)':
     dependencies:
@@ -8404,6 +8041,7 @@ snapshots:
   '@swc/helpers@0.5.17':
     dependencies:
       tslib: 2.9.1
+    optional: true
 
   '@swc/helpers@0.5.3':
     dependencies:
@@ -8543,7 +8181,7 @@ snapshots:
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/type-utils': 5.62.0(eslint@8.57.0)(typescript@5.0.4)
       '@typescript-eslint/utils': 5.62.0(eslint@8.57.0)(typescript@5.0.4)
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       eslint: 8.57.0
       graphemer: 1.4.0
       ignore: 5.3.2
@@ -8560,7 +8198,7 @@ snapshots:
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/types': 5.62.0
       '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.0.4)
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       eslint: 8.57.0
     optionalDependencies:
       typescript: 5.0.4
@@ -8576,7 +8214,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.0.4)
       '@typescript-eslint/utils': 5.62.0(eslint@8.57.0)(typescript@5.0.4)
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       eslint: 8.57.0
       tsutils: 3.21.0(typescript@5.0.4)
     optionalDependencies:
@@ -8590,7 +8228,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 5.62.0
       '@typescript-eslint/visitor-keys': 5.62.0
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       globby: 11.1.0
       is-glob: 4.0.3
       semver: 7.6.3
@@ -8640,7 +8278,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))':
+  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
@@ -8790,7 +8428,7 @@ snapshots:
 
   agent-base@6.0.2:
     dependencies:
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -9541,10 +9179,6 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
-  debug@4.3.6:
-    dependencies:
-      ms: 2.1.2
-
   debug@4.3.6(supports-color@5.5.0):
     dependencies:
       ms: 2.1.2
@@ -9680,6 +9314,7 @@ snapshots:
   encoding@0.1.13:
     dependencies:
       iconv-lite: 0.6.3
+    optional: true
 
   enhanced-resolve@5.17.1:
     dependencies:
@@ -9798,7 +9433,7 @@ snapshots:
 
   esbuild-register@3.6.0(esbuild@0.17.19):
     dependencies:
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       esbuild: 0.17.19
     transitivePeerDependencies:
       - supports-color
@@ -9988,7 +9623,7 @@ snapshots:
       ajv: 6.12.6
       chalk: 4.1.2
       cross-spawn: 7.0.3
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
       doctrine: 3.0.0
       escape-string-regexp: 4.0.0
       eslint-scope: 7.2.2
@@ -10417,7 +10052,7 @@ snapshots:
   https-proxy-agent@5.0.1:
     dependencies:
       agent-base: 6.0.2
-      debug: 4.3.6
+      debug: 4.3.6(supports-color@9.3.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -10428,6 +10063,7 @@ snapshots:
   iconv-lite@0.6.3:
     dependencies:
       safer-buffer: 2.1.2
+    optional: true
 
   ieee754@1.2.1: {}
 
@@ -11813,16 +11449,9 @@ snapshots:
 
   rslog@1.2.2: {}
 
-  rspack-manifest-plugin@5.0.0(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.11)):
-    dependencies:
-      tapable: 2.3.0
-      webpack-sources: 2.3.1
-    optionalDependencies:
-      '@rspack/core': 1.0.0-beta.5(@swc/helpers@0.5.11)
-
   rspack-manifest-plugin@5.0.0(@rspack/core@1.0.0-beta.5(@swc/helpers@0.5.17)):
     dependencies:
-      tapable: 2.2.1
+      tapable: 2.3.0
       webpack-sources: 2.3.1
     optionalDependencies:
       '@rspack/core': 1.0.0-beta.5(@swc/helpers@0.5.17)
@@ -11852,7 +11481,8 @@ snapshots:
       es-errors: 1.3.0
       is-regex: 1.1.4
 
-  safer-buffer@2.1.2: {}
+  safer-buffer@2.1.2:
+    optional: true
 
   sass-embedded-android-arm64@1.77.8:
     optional: true
@@ -12221,6 +11851,16 @@ snapshots:
     optionalDependencies:
       esbuild: 0.17.19
 
+  terser-webpack-plugin@5.3.10(webpack@5.94.0):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.25
+      jest-worker: 27.5.1
+      schema-utils: 3.3.0
+      serialize-javascript: 6.0.2
+      terser: 5.31.6
+      webpack: 5.94.0
+    optional: true
+
   terser@5.31.6:
     dependencies:
       '@jridgewell/source-map': 0.3.6
@@ -12438,10 +12078,10 @@ snapshots:
       terser: 5.31.6
       yaml: 2.5.0
 
-  vitest@5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0)):
+  vitest@5.1.2(@types/node@16.11.68)(jsdom@31.0.1)(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@16.11.68)(esbuild@0.17.19)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
+      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@16.11.68)(jiti@2.4.2)(sass-embedded@1.77.8)(terser@5.31.6)(yaml@2.5.0))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -12498,6 +12138,37 @@ snapshots:
       webpack: 5.94.0(esbuild@0.17.19)
     optionalDependencies:
       html-webpack-plugin: 5.5.3(webpack@5.94.0(esbuild@0.17.19))
+
+  webpack@5.94.0:
+    dependencies:
+      '@types/estree': 1.0.5
+      '@webassemblyjs/ast': 1.12.1
+      '@webassemblyjs/wasm-edit': 1.12.1
+      '@webassemblyjs/wasm-parser': 1.12.1
+      acorn: 8.12.1
+      acorn-import-attributes: 1.9.5(acorn@8.12.1)
+      browserslist: 4.23.1
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.17.1
+      es-module-lexer: 1.5.4
+      eslint-scope: 5.1.1
+      events: 3.3.0
+      glob-to-regexp: 0.4.1
+      graceful-fs: 4.2.11
+      json-parse-even-better-errors: 2.3.1
+      loader-runner: 4.3.0
+      mime-types: 2.1.35
+      neo-async: 2.6.2
+      schema-utils: 3.3.0
+      tapable: 2.3.0
+      terser-webpack-plugin: 5.3.10(webpack@5.94.0)
+      watchpack: 2.4.2
+      webpack-sources: 3.2.3
+    transitivePeerDependencies:
+      - '@swc/core'
+      - esbuild
+      - uglify-js
+    optional: true
 
   webpack@5.94.0(esbuild@0.17.19):
     dependencies:
