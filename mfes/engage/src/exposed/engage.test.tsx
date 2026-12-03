@@ -128,6 +128,23 @@ describe('25 oldest comment first, the rest behind More comments', () => {
     expect(screen.queryByRole('button', { name: 'More comments' })).toBeNull();
   });
 
+  it('shows every comment oldest first and no More comments when expanded', async () => {
+    const { post, reader } = await seed();
+    await memory.addComment(post.id, reader.id, 'first');
+    await memory.addComment(post.id, reader.id, 'second');
+    await memory.addComment(post.id, reader.id, 'third');
+    await memory.addComment(post.id, reader.id, 'fourth');
+    render(<CommentThread postId={post.id} expanded={true} />);
+    await screen.findByText('fourth');
+    const items = screen.getAllByRole('listitem').map(li => li.textContent);
+    expect(items).toHaveLength(4);
+    expect(items[0]).toContain('first');
+    expect(items[1]).toContain('second');
+    expect(items[2]).toContain('third');
+    expect(items[3]).toContain('fourth');
+    expect(screen.queryByRole('button', { name: 'More comments' })).toBeNull();
+  });
+
   it('offers no More comments for a single comment', async () => {
     const { post, reader } = await seed();
     await memory.addComment(post.id, reader.id, 'only');

@@ -59,6 +59,7 @@ function CommentThreadBody(props: {
         rows={thread?.rows ?? []}
         userId={userId}
         postAuthorId={thread?.postAuthorId}
+        expanded={props.expanded === true}
       />
     </section>
   );

@@ -28,7 +28,7 @@ function EngageHost() {
       <LikeButton postId={postId} />
       <ReblogButton postId={postId} />
       <NotesCount postId={postId} />
-      <CommentThread postId={postId} expanded />
+      <CommentThread postId={postId} expanded={false} />
     </main>
   );
 }
