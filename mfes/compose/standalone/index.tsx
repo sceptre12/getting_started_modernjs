@@ -1,9 +1,2 @@
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from '@modern-js/runtime/router';
-import { StandaloneRoutes } from './routes';
-
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <BrowserRouter>
-    <StandaloneRoutes />
-  </BrowserRouter>,
-);
+// disableMount entries get no async wrapper; the dynamic import lets the federation share scope init before react loads.
+import('./bootstrap');
