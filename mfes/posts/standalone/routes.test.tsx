@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from '@modern-js/runtime/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { StandaloneRoutes } from './routes';
 
 function mountAt(path: string) {
@@ -11,8 +11,14 @@ function mountAt(path: string) {
   );
 }
 
+vi.mock('../src/PostCardView', () => ({
+  PostCardView: (p: { postId: string }) => (
+    <article data-remote="mfe_posts/PostCard" data-postid={p.postId} />
+  ),
+}));
+
 describe('mfe_posts standalone host', () => {
-  it.each([['/post/abc', '[data-remote="mfe_posts/PostPage"]']])(
+  it.each([['/post/abc', '[data-postid="abc"]']])(
     'mounts the route at %s',
     (path, selector) => {
       const { container } = mountAt(path);

@@ -1,10 +1,8 @@
+import { useStore, notesCount } from '@funglr/shared';
+
 export default function NotesCount(props: { postId: string }) {
-  return (
-    <section
-      data-stub="mfe_engage/NotesCount"
-      data-postid={String(props.postId ?? '')}
-    >
-      mfe_engage/NotesCount (stub)
-    </section>
-  );
+  const n = useStore(['likes', 'reblogs'], () => notesCount(props.postId), [
+    props.postId,
+  ]);
+  return <span data-stub="mfe_engage/NotesCount">{n ?? 0} notes</span>;
 }
