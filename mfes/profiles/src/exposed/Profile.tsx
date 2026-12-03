@@ -12,6 +12,11 @@ import FollowButton from './FollowButton';
 
 export default function Profile() {
   const { userId = '' } = useParams();
+  return <ProfileBody key={userId} userId={userId} />;
+}
+
+function ProfileBody(props: { userId: string }) {
+  const { userId } = props;
   const data = useStore(
     ['users', 'posts', 'reblogs', 'follows'],
     async () => {
