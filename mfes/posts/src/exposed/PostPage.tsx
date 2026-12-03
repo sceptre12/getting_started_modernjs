@@ -1,3 +1,10 @@
+import { useParams } from '@modern-js/runtime/router';
+import { PostCardView } from '../PostCardView';
+
 export default function PostPage() {
-  return <section data-remote="mfe_posts/PostPage">mfe_posts/PostPage</section>;
+  const { postId } = useParams();
+  if (!postId) {
+    return null;
+  }
+  return <PostCardView postId={postId} expanded />;
 }

@@ -1,14 +1,15 @@
+import { listComments, useStore } from '@funglr/shared';
+
 export default function CommentThread(props: {
   postId: string;
   expanded: boolean;
 }) {
+  const comments = useStore(['comments'], () => listComments(props.postId));
   return (
-    <section
-      data-stub="mfe_engage/CommentThread"
-      data-postid={String(props.postId ?? '')}
-      data-expanded={String(props.expanded ?? '')}
-    >
-      mfe_engage/CommentThread (stub)
+    <section data-stub="mfe_engage/CommentThread">
+      {(comments ?? []).map((c: { id: string; body: string }) => (
+        <p key={c.id}>{c.body}</p>
+      ))}
     </section>
   );
 }
