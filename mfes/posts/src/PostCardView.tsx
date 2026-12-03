@@ -11,7 +11,6 @@ import LikeButton from 'mfe_engage/LikeButton';
 import NotesCount from 'mfe_engage/NotesCount';
 import ReblogButton from 'mfe_engage/ReblogButton';
 import { loadCardData } from './loadCardData';
-import type { CardData } from './loadCardData';
 
 type Props = { postId: string; rebloggedBy?: string; expanded: boolean };
 
@@ -32,9 +31,12 @@ function useFileUrl(file: { blob: Blob } | undefined): string | undefined {
 
 /** The post card shared by the exposed PostCard (collapsed thread) and PostPage (expanded thread). */
 export function PostCardView({ postId, rebloggedBy, expanded }: Props) {
-  const data = useStore(['posts', 'users'], () =>
-    loadCardData({ getPost, getUser, getSessionUserId }, postId, rebloggedBy),
-  ) as CardData | null | undefined;
+  const data = useStore(
+    ['posts', 'users'],
+    () =>
+      loadCardData({ getPost, getUser, getSessionUserId }, postId, rebloggedBy),
+    [postId, rebloggedBy],
+  );
   const fileUrl = useFileUrl(data?.post.file);
 
   if (!data) {
