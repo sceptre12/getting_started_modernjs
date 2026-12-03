@@ -1,9 +1,5 @@
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from '@modern-js/runtime/router';
-import { StandaloneRoutes } from './routes';
+import('./bootstrap').catch((error: unknown) => {
+  console.error('mfe_entry bootstrap failed', error);
+});
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <BrowserRouter>
-    <StandaloneRoutes />
-  </BrowserRouter>,
-);
+export {};

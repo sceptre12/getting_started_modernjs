@@ -1,10 +1,12 @@
-import { useCounter } from '@funglr/shared';
-
 export default function Home() {
-  const count = useCounter();
   return (
     <section data-remote="mfe_entry/Home">
-      mfe_entry/Home <output data-counter>{count}</output>
+      <h1>Home</h1>
+      <p>
+        Welcome to Funglr, the place to share text, image and audio posts with
+        the people you follow.
+      </p>
+      <p>Sign up or log in to start posting.</p>
     </section>
   );
 }
