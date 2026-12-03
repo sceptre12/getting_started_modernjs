@@ -1,5 +1,5 @@
 import {
-  deleteRecord,
+  deletePostCascade,
   getAll,
   getAllByIndex,
   getRecord,
@@ -10,13 +10,9 @@ import {
   AUDIO_MIMES,
   IMAGE_MIMES,
   MAX_FILE_BYTES,
-  type Comment,
-  type Like,
   type Post,
   type PostFile,
   type PostKind,
-  type Reblog,
-  type StoreName,
 } from './types';
 
 const ALLOWED_MIMES: Record<PostKind, readonly string[]> = {
@@ -89,25 +85,12 @@ export async function listPostsByAuthor(userId: string): Promise<Post[]> {
   return getAllByIndex<Post>('posts', 'authorId', userId);
 }
 
-async function removeDependents(
-  store: 'comments' | 'likes' | 'reblogs',
-  postId: string,
-): Promise<void> {
-  const rows = await getAllByIndex<Comment | Like | Reblog>(
-    store,
-    'postId',
-    postId,
-  );
-  for (const row of rows) {
-    await deleteRecord(store, row.id);
-    emitChange({ store: store as StoreName, op: 'delete', id: row.id });
-  }
-}
-
 export async function deletePost(id: string): Promise<void> {
-  await removeDependents('comments', id);
-  await removeDependents('likes', id);
-  await removeDependents('reblogs', id);
-  await deleteRecord('posts', id);
+  const removed = await deletePostCascade(id);
+  for (const store of ['comments', 'likes', 'reblogs'] as const) {
+    for (const rowId of removed[store]) {
+      emitChange({ store, op: 'delete', id: rowId });
+    }
+  }
   emitChange({ store: 'posts', op: 'delete', id });
 }

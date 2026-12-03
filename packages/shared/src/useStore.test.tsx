@@ -79,4 +79,40 @@ describe('useStore', () => {
     await flush();
     expect(loader).toHaveBeenCalledTimes(1);
   });
+
+  it('latest-wins: an older load that resolves after a newer reload is dropped', async () => {
+    const resolvers: Array<(v: string) => void> = [];
+    const loader = vi.fn(
+      () => new Promise<string>(resolve => resolvers.push(resolve)),
+    );
+    const { result } = renderHook(() => useStore(['posts'], loader));
+    act(() => emitChange({ store: 'posts', op: 'put', id: 'x' }));
+    expect(loader).toHaveBeenCalledTimes(2);
+    await act(async () => resolvers[1]('newer'));
+    await act(async () => resolvers[0]('older'));
+    expect(result.current).toBe('newer');
+  });
+
+  it('keeps the last value and does not leak an unhandled rejection when a reload fails', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    let n = 0;
+    const loader = vi.fn(async () => {
+      n += 1;
+      if (n === 2) {
+        throw new Error('load failed');
+      }
+      return n;
+    });
+    const { result } = renderHook(() => useStore(['posts'], loader));
+    await flush();
+    act(() => emitChange({ store: 'posts', op: 'put', id: 'x' }));
+    await flush();
+    await new Promise(resolve => {
+      setTimeout(resolve, 0);
+    });
+    process.off('unhandledRejection', unhandled);
+    expect(result.current).toBe(1);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
 });

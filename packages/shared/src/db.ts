@@ -108,15 +108,75 @@ export async function getAllByIndex<T>(
   );
 }
 
-export async function putRecord<T>(store: StoreName, value: T): Promise<void> {
+/**
+ * Runs `body` in one readwrite transaction over `stores`. Resolves with the
+ * body's result only after the transaction commits (tx.oncomplete); rejects
+ * if it aborts or errors, so callers emit change events only for durable data.
+ */
+export async function runWrite<R>(
+  stores: StoreName[],
+  body: (tx: IDBTransaction) => Promise<R>,
+): Promise<R> {
   const db = await openDb();
-  await wrap(db.transaction(store, 'readwrite').objectStore(store).put(value));
+  return new Promise<R>((resolve, reject) => {
+    const tx = db.transaction(stores, 'readwrite');
+    let result: R;
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(tx.error ?? new Error('Transaction aborted'));
+    tx.onerror = () => reject(tx.error);
+    body(tx).then(
+      value => {
+        result = value;
+      },
+      error => {
+        reject(error);
+        try {
+          tx.abort();
+        } catch {
+          // already finished
+        }
+      },
+    );
+  });
+}
+
+export async function putRecord<T>(store: StoreName, value: T): Promise<void> {
+  await runWrite([store], async tx => {
+    await wrap(tx.objectStore(store).put(value));
+  });
 }
 
 export async function deleteRecord(
   store: StoreName,
   id: string,
 ): Promise<void> {
-  const db = await openDb();
-  await wrap(db.transaction(store, 'readwrite').objectStore(store).delete(id));
+  await runWrite([store], async tx => {
+    await wrap(tx.objectStore(store).delete(id));
+  });
+}
+
+/** Deletes a post and its comments, likes and reblogs in one transaction; returns the deleted ids by store. */
+export async function deletePostCascade(
+  postId: string,
+): Promise<Record<'comments' | 'likes' | 'reblogs', string[]>> {
+  const dependents = ['comments', 'likes', 'reblogs'] as const;
+  return runWrite([...dependents, 'posts'], async tx => {
+    const removed: Record<'comments' | 'likes' | 'reblogs', string[]> = {
+      comments: [],
+      likes: [],
+      reblogs: [],
+    };
+    for (const name of dependents) {
+      const store = tx.objectStore(name);
+      const rows = await wrap<Array<{ id: string }>>(
+        store.index('postId').getAll(IDBKeyRange.bound(postId, postId)),
+      );
+      for (const row of rows) {
+        await wrap(store.delete(row.id));
+        removed[name].push(row.id);
+      }
+    }
+    await wrap(tx.objectStore('posts').delete(postId));
+    return removed;
+  });
 }

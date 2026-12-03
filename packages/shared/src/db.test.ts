@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DB_NAME, DB_VERSION, getAll, putRecord } from './db';
-import { useFreshStorage } from './test-support';
-import { listUsers } from './index';
+import { useFreshStorage, watch } from './test-support';
+import {
+  addComment,
+  createPost,
+  deletePost,
+  listComments,
+  listPosts,
+  listUsers,
+  toggleLike,
+} from './index';
 
 useFreshStorage();
 
@@ -72,5 +80,78 @@ describe('db', () => {
       { id: 'p1', n: 3 },
       { id: 'p2', n: 2 },
     ]);
+  });
+
+  it('putRecord rejects when the transaction aborts after the request succeeded', async () => {
+    await listUsers();
+    const { put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<IDBObjectStore['put']>
+    ) {
+      const req = put.apply(this, args);
+      const { transaction: tx } = this;
+      req.addEventListener('success', () => tx.abort());
+      return req;
+    });
+    await expect(putRecord('posts', { id: 'p1' })).rejects.toBeDefined();
+    vi.restoreAllMocks();
+    expect(await getAll('posts')).toEqual([]);
+  });
+
+  it('createPost does not emit or resolve when the commit aborts', async () => {
+    await listUsers();
+    const seen = watch(['posts']);
+    const { put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<IDBObjectStore['put']>
+    ) {
+      const req = put.apply(this, args);
+      const { transaction: tx } = this;
+      req.addEventListener('success', () => tx.abort());
+      return req;
+    });
+    await expect(
+      createPost({
+        kind: 'text',
+        authorId: 'u',
+        title: 't',
+        subject: 's',
+        body: 'b',
+      }),
+    ).rejects.toBeDefined();
+    expect(seen).toEqual([]);
+    vi.restoreAllMocks();
+    expect(await listPosts()).toEqual([]);
+  });
+
+  it('deletePost is atomic: a failure mid-cascade deletes nothing and emits nothing', async () => {
+    const post = await createPost({
+      kind: 'text',
+      authorId: 'u',
+      title: 't',
+      subject: 's',
+      body: 'b',
+    });
+    await addComment(post.id, 'u', 'hi');
+    await toggleLike(post.id, 'u');
+    const seen = watch(['posts', 'comments', 'likes', 'reblogs']);
+    const { delete: del } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<IDBObjectStore['delete']>
+    ) {
+      if (this.name === 'posts') {
+        throw new Error('boom');
+      }
+      return del.apply(this, args);
+    });
+    await expect(deletePost(post.id)).rejects.toThrow('boom');
+    vi.restoreAllMocks();
+    expect(seen).toEqual([]);
+    expect(await listPosts()).toHaveLength(1);
+    expect(await listComments(post.id)).toHaveLength(1);
+    expect(await getAll('likes')).toHaveLength(1);
   });
 });

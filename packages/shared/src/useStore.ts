@@ -15,12 +15,20 @@ export function useStore<T>(
 
   useEffect(() => {
     let alive = true;
+    let seq = 0;
     const load = () => {
-      loaderRef.current().then(next => {
-        if (alive) {
-          setValue(next);
-        }
-      });
+      seq += 1;
+      const mine = seq;
+      loaderRef
+        .current()
+        .then(next => {
+          if (alive && mine === seq) {
+            setValue(next);
+          }
+        })
+        .catch(() => {
+          // a failed reload keeps the last good value
+        });
     };
     load();
     const off = onChange(key.split(',') as StoreName[], load);
