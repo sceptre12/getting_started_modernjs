@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+// The removed brand and /home assertions land later: the logged-out home assertions in st3 and the full shell
+// assertions in st9 (contracts/ui-names.md lines 14-15 and 22; test-plan.md line 19).
 test('1 logged-out home shows the brand and the Home module of mfe_entry', async ({
   page,
 }) => {
@@ -8,7 +10,7 @@ test('1 logged-out home shows the brand and the Home module of mfe_entry', async
   await expect(page.locator('[data-remote="mfe_entry/Home"]')).toBeVisible();
 });
 
-test('1 a direct load and a reload of a nested path return the shell', async ({
+test('2 server answers 200 with the host HTML on a direct load and on a reload of a nested path', async ({
   page,
 }) => {
   const response = await page.goto('/compose/text');

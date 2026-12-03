@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 import { portOf } from './ports.mjs';
 
 const TYPES = {
@@ -26,8 +26,9 @@ function appHtml(dist) {
   const html = path.join(dist, 'html');
   const entries = fs.existsSync(html) ? fs.readdirSync(html) : [];
   const name = entries.includes('main') ? 'main' : entries[0];
-  if (!name)
+  if (!name) {
     throw new Error(`no built app HTML under ${html}: run the build first`);
+  }
   return path.join(html, name, 'index.html');
 }
 
@@ -36,7 +37,16 @@ export function serveDist(host, distDir = 'dist') {
   const html = appHtml(dist);
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-    let file = path.join(dist, decodeURIComponent(pathname));
+    let decoded;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      res
+        .writeHead(400, { 'Access-Control-Allow-Origin': '*' })
+        .end('bad request');
+      return;
+    }
+    let file = path.join(dist, decoded);
     const inside = file === dist || file.startsWith(dist + path.sep);
     const isFile = inside && fs.existsSync(file) && fs.statSync(file).isFile();
     if (!isFile) {
@@ -53,7 +63,9 @@ export function serveDist(host, distDir = 'dist') {
       'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-cache',
     });
-    fs.createReadStream(file).pipe(res);
+    const stream = fs.createReadStream(file);
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
   });
   const port = portOf(host);
   server.listen(port, () =>

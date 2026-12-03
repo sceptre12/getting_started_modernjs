@@ -26,6 +26,7 @@ function paths(nodes: RouteNode[], prefix = ''): string[] {
   });
 }
 
+// Tied to @modern-js/runtime 2.58.2 internals (nestedRoutes.js walk()); removed with the probe route.
 // Guards the temporary probe route of unit u3: Modern.js reads a route directory that starts with `__` as a
 // pathless group, so the directory is `.__probe` (a dot in a directory name becomes a `/` in the route path).
 describe('probe route', () => {

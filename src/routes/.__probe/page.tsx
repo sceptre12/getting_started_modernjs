@@ -9,8 +9,11 @@ import { lazyRemote } from '../../remote';
 const First = lazyRemote('mfe_entry/Home');
 const Second = lazyRemote('mfe_compose/ComposeBar');
 
-// Temporary route for the unit u3 probe (st9 replaces src/**): two remotes read the shared counter of
-// @funglr/shared; the shell increments it and every reader must show the same value.
+// A manual and probe page: it renders two remotes that read one shared counter from @funglr/shared, kept to
+// show the singleton (the shell increments it and every reader shows the same value). Nothing in the test
+// suite reads it except its own unit test, src/__tests__/probe-route.test.ts; the singleton e2e probe was a
+// temporary spec and is no longer in the tree. Delete it with the placeholder shell when the final shell
+// lands in st9, together with src/__tests__/probe-route.test.ts.
 export default function Probe() {
   const count = useCounter();
   return (

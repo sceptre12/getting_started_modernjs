@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-// Skeleton of @funglr/shared: one module-level counter. The federation probe (unit u3) reads it from two
-// remotes; both read the same value only when `@funglr/shared`, `react` and `react-dom` are single instances.
+// Skeleton of @funglr/shared: one module-level counter. The probe page (src/routes/.__probe/page.tsx) renders
+// two remotes that read it; both show the same value only when `@funglr/shared`, `react` and `react-dom` are
+// single instances. The singleton e2e probe spec is no longer in the tree.
 let value = 0;
 const listeners = new Set<() => void>();
 
