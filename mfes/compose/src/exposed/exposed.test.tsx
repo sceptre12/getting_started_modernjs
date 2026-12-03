@@ -1,9 +1,14 @@
-import { render } from '@testing-library/react';
+import { render as rtlRender } from '@testing-library/react';
+import { MemoryRouter } from '@modern-js/runtime/router';
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import ComposeText from './ComposeText';
 import ComposeImage from './ComposeImage';
 import ComposeAudio from './ComposeAudio';
 import ComposeBar from './ComposeBar';
+
+const render = (ui: ReactElement) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('mfe_compose exposed modules', () => {
   it('renders mfe_compose/ComposeText', () => {
