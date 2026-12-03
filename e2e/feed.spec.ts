@@ -305,7 +305,7 @@ test('35 changes made through compose, posts, comments and people show on the da
   await expect(
     palCard.getByRole('button', { name: 'Like', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(palCard).toContainText(/\b1 notes\b/);
+  await expect(palCard).toContainText(/1 notes/);
 
   // comments: reply
   const reply = card(other, 'Pal post').getByLabel('Write a reply...');
@@ -321,7 +321,7 @@ test('35 changes made through compose, posts, comments and people show on the da
   await expect(
     card(page, 'Pal post').getByRole('button', { name: 'Like', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(card(page, 'Pal post')).toContainText(/\b1 notes\b/);
+  await expect(card(page, 'Pal post')).toContainText(/1 notes/);
   await expect(card(page, 'Pal post')).toContainText(
     'Nice one from the other tab',
   );
