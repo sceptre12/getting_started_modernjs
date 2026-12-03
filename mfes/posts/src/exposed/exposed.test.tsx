@@ -50,16 +50,18 @@ describe('mfe_posts exposed modules', () => {
     expect(
       await screen.findByRole('heading', { name: 'My title' }),
     ).toBeTruthy();
-    expect(screen.getByRole('article')).toBeTruthy();
-    expect(screen.getByText('Source Ada Lovelace')).toBeTruthy();
-    expect(screen.getByText('<b>raw</b>')).toBeTruthy();
-    expect(screen.getByText('3 notes')).toBeTruthy();
+    expect(await screen.findByRole('article')).toBeTruthy();
+    expect(await screen.findByText('Source Ada Lovelace')).toBeTruthy();
+    expect(await screen.findByText('<b>raw</b>')).toBeTruthy();
+    expect(await screen.findByText('3 notes')).toBeTruthy();
   });
 
   it('PostCard shows Reblogged by and Delete post only for the author', async () => {
     const { unmount } = render(<PostCard postId="p1" rebloggedBy="u2" />);
     expect(await screen.findByText('Reblogged by Bo Peep')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Delete post' })).toBeTruthy();
+    expect(
+      await screen.findByRole('button', { name: 'Delete post' }),
+    ).toBeTruthy();
     unmount();
     session = 'u2';
     render(<PostCard postId="p1" />);
@@ -78,8 +80,8 @@ describe('mfe_posts exposed modules', () => {
     expect(
       await screen.findByRole('heading', { name: 'My title' }),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Like' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Reblog' })).toBeTruthy();
-    expect(screen.getByText('nice')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Like' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Reblog' })).toBeTruthy();
+    expect(await screen.findByText('nice')).toBeTruthy();
   });
 });
