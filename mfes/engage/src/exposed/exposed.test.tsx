@@ -1,9 +1,16 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import CommentThread from './CommentThread';
 import LikeButton from './LikeButton';
 import ReblogButton from './ReblogButton';
 import NotesCount from './NotesCount';
+
+vi.mock('@funglr/shared', async importOriginal => {
+  const { createMemoryShared } = await import('../test-support/memoryShared');
+  return createMemoryShared(
+    await importOriginal<typeof import('@funglr/shared')>(),
+  );
+});
 
 describe('mfe_engage exposed modules', () => {
   it('renders mfe_engage/CommentThread', () => {
