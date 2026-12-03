@@ -22,17 +22,18 @@ const UNKNOWN_PATHS = ['/', '/no/such/path', '/compose/xyz', '/user'];
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 
-function urlEndsWith(path: string): RegExp {
-  return new RegExp(`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}$`);
+/** Matches when the URL's pathname is exactly `path` (query and hash ignored). */
+function pathIs(path: string): (url: URL) => boolean {
+  return url => url.pathname === path;
 }
 
 test('01 brand "Funglr" links to /home', async ({ page }) => {
   await page.goto('/about');
-  await expect(page).toHaveURL(urlEndsWith('/about'));
+  await expect(page).toHaveURL(pathIs('/about'));
   const brand = nav(page).getByRole('link', { name: 'Funglr', exact: true });
   await expect(brand).toHaveAttribute('href', '/home');
   await brand.click();
-  await expect(page).toHaveURL(urlEndsWith('/home'));
+  await expect(page).toHaveURL(pathIs('/home'));
 });
 
 test('02 logged-out nav shows Home, About, Contact, SignUp, Login only', async ({
@@ -68,7 +69,7 @@ test('02 logged-out nav links go to their pages', async ({ page }) => {
   ];
   for (const [name, path] of targets) {
     await nav(page).getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(urlEndsWith(path));
+    await expect(page).toHaveURL(pathIs(path));
   }
 });
 
@@ -86,14 +87,14 @@ test('06 logged-in routes loaded directly while logged out end at /login', async
 }) => {
   for (const path of LOGGED_IN_ONLY_PATHS) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(urlEndsWith('/login'));
+    await expect(page, path).toHaveURL(pathIs('/login'));
   }
 });
 
 test('06 / and unknown paths end at /home', async ({ page }) => {
   for (const path of UNKNOWN_PATHS) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(urlEndsWith('/home'));
+    await expect(page, path).toHaveURL(pathIs('/home'));
   }
 });
 
@@ -103,23 +104,23 @@ test('07 direct load and reload keep the URL on every route', async ({
   for (const path of [...PUBLIC_PATHS, ...LOGGED_OUT_ONLY_PATHS]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    await expect(page, path).toHaveURL(urlEndsWith(path));
+    await expect(page, path).toHaveURL(pathIs(path));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(urlEndsWith(path));
+    await expect(page, `${path} after reload`).toHaveURL(pathIs(path));
   }
   for (const path of LOGGED_IN_ONLY_PATHS) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    await expect(page, path).toHaveURL(urlEndsWith('/login'));
+    await expect(page, path).toHaveURL(pathIs('/login'));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(urlEndsWith('/login'));
+    await expect(page, `${path} after reload`).toHaveURL(pathIs('/login'));
   }
   for (const path of UNKNOWN_PATHS) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    await expect(page, path).toHaveURL(urlEndsWith('/home'));
+    await expect(page, path).toHaveURL(pathIs('/home'));
     await page.reload();
-    await expect(page, `${path} after reload`).toHaveURL(urlEndsWith('/home'));
+    await expect(page, `${path} after reload`).toHaveURL(pathIs('/home'));
   }
 });
 
@@ -144,7 +145,7 @@ test('07 every route loads its MFE without the failure fallback', async ({
     const before = mfeResponses.length;
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    await expect(page, path).toHaveURL(urlEndsWith(path));
+    await expect(page, path).toHaveURL(pathIs(path));
     // The page body comes from the welcome MFE: it was fetched, and the
     // shell's failure fallback is not on screen.
     expect(mfeResponses.length, `${path} fetched an MFE`).toBeGreaterThan(
