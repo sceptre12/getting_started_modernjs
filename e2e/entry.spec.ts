@@ -29,6 +29,44 @@ type StoredUser = {
 
 let counter = 0;
 
+let seen: string[] = [];
+
+test.beforeEach(({ page }) => {
+  // Browser errors of this test: attached to it and printed on failure, so the run log shows them.
+  seen = [];
+  page.on('pageerror', error => {
+    seen.push(`pageerror: ${error.message}`);
+  });
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      seen.push(`console.error: ${message.text()}`);
+    }
+  });
+});
+
+test.afterEach(async ({ page }, testInfo) => {
+  await testInfo.attach('browser-errors', {
+    body: `url: ${page.url()}\n${seen.join('\n') || '(none)'}`,
+    contentType: 'text/plain',
+  });
+  if (testInfo.status !== testInfo.expectedStatus) {
+    console.log(
+      `browser errors in "${testInfo.title}":\n${seen.join('\n') || '(none)'}`,
+    );
+  }
+});
+
+/** Navigates, then fails early with a clear message when the host rendered nothing into #root. */
+async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(
+    page.locator('#root'),
+    `#root is empty after loading ${path}: the host did not render. Browser errors: ${
+      seen.join(' | ') || '(none)'
+    }`,
+  ).not.toBeEmpty();
+}
+
 function newUser(label: string): Credentials {
   counter += 1;
   return {
@@ -83,7 +121,7 @@ async function fillLogin(
 
 test('5 home about and contact show their headings', async ({ page }) => {
   for (const name of ['Home', 'About', 'Contact']) {
-    await page.goto(`/${name.toLowerCase()}`);
+    await open(page, `/${name.toLowerCase()}`);
     await expect(
       page.getByRole('heading', { name: new RegExp(name, 'i') }).first(),
     ).toBeVisible();
@@ -94,7 +132,7 @@ test('8 signup submit is disabled until the form is valid', async ({
   page,
 }) => {
   const user = newUser('valid');
-  await page.goto('/signup');
+  await open(page, '/signup');
   const submit = page.getByRole('button', { name: 'Submit' });
   await expect(submit).toBeDisabled();
   await page.getByLabel('First Name').fill(user.firstName);
@@ -110,7 +148,7 @@ test('8 signup submit is disabled until the form is valid', async ({
 
 test('9 signup with a new email lands on /user/<id>', async ({ page }) => {
   const user = newUser('signup');
-  await page.goto('/signup');
+  await open(page, '/signup');
   await fillSignup(page, user);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
@@ -123,8 +161,8 @@ test('9 after signup the Back button does not return to /signup', async ({
   page,
 }) => {
   const user = newUser('back-signup');
-  await page.goto('/home');
-  await page.goto('/signup');
+  await open(page, '/home');
+  await open(page, '/signup');
   await fillSignup(page, user);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
@@ -137,9 +175,10 @@ test('10 a duplicate email shows an error and creates nothing', async ({
   page,
 }) => {
   const first = newUser('dup');
+  await open(page, '/signup');
   await signUp(page, first);
   await endSession(page);
-  await page.goto('/signup');
+  await open(page, '/signup');
   await fillSignup(page, {
     ...first,
     firstName: 'Other',
@@ -154,7 +193,7 @@ test('10 a duplicate email shows an error and creates nothing', async ({
 });
 
 test('11 login submit is disabled until valid', async ({ page }) => {
-  await page.goto('/login');
+  await open(page, '/login');
   const submit = page.getByRole('button', { name: 'Submit' });
   await expect(submit).toBeDisabled();
   await page.getByLabel('Email address').fill('someone@example.test');
@@ -169,9 +208,10 @@ test('12 login with right credentials lands on /user/<id>', async ({
   page,
 }) => {
   const user = newUser('login');
+  await open(page, '/signup');
   await signUp(page, user);
   await endSession(page);
-  await page.goto('/login');
+  await open(page, '/login');
   await fillLogin(page, user.email, user.password);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
@@ -183,10 +223,11 @@ test('12 after login the Back button does not return to /login', async ({
   page,
 }) => {
   const user = newUser('back-login');
+  await open(page, '/signup');
   await signUp(page, user);
   await endSession(page);
-  await page.goto('/home');
-  await page.goto('/login');
+  await open(page, '/home');
+  await open(page, '/login');
   await fillLogin(page, user.email, user.password);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
@@ -197,9 +238,10 @@ test('12 after login the Back button does not return to /login', async ({
 
 test('12 wrong credentials show LOGIN FAILED', async ({ page }) => {
   const user = newUser('wrong');
+  await open(page, '/signup');
   await signUp(page, user);
   await endSession(page);
-  await page.goto('/login');
+  await open(page, '/login');
   await fillLogin(page, user.email, 'not-the-password');
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page.getByText('LOGIN FAILED')).toBeVisible();
@@ -210,7 +252,7 @@ test('14 the stored password is a SHA-256 hash, not plain text', async ({
   page,
 }) => {
   const user = newUser('hash');
-  await page.goto('/signup');
+  await open(page, '/signup');
   await fillSignup(page, user);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page).toHaveURL(/\/user\/[^/]+$/);
