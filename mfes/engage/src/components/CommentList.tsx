@@ -11,7 +11,7 @@ type CommentListProps = {
   expanded?: boolean;
 };
 
-/** Oldest comment first; the rest sit behind "More comments" (25). Delete is for the comment author and the post author (26). */
+/** Oldest comment first; the rest sit behind "More comments" (25) unless `expanded` (the post page, 34), which shows every comment with no button. Delete is for the comment author and the post author (26). */
 export function CommentList({
   rows,
   userId,

@@ -12,10 +12,19 @@ import { callShared } from './helpers/shared';
 // Before the first callShared, `prewarmShareScope` awaits `instance.loadShare('react')` and `('react-dom')` on the
 // first `__FEDERATION__.__INSTANCES__` entry in page context (setup), so callShared's synchronous get of
 // `@funglr/shared` does not raise RUNTIME-006 in a standalone host.
+// Thread mode: the standalone host mounts the thread collapsed (`expanded={false}`, the card on a feed or profile:
+// oldest comment first, the rest behind "More comments", behaviour 25). The composed build opens /post/<id>, the post
+// page, which mounts it expanded (behaviour 34): every comment, oldest first, no "More comments" button. Tests 25 and 26
+// branch on `standalone` for that reason.
 // Every action under test (typing a reply, Submit, More comments, Delete comment, Like, Reblog, reload) is a real Playwright action.
 
 type Person = { id: string; name: string };
-type Fixture = { postId: string; url: string; author: Person };
+type Fixture = {
+  postId: string;
+  url: string;
+  author: Person;
+  standalone: boolean;
+};
 
 const THREAD = '[data-remote="mfe_engage/CommentThread"]';
 const LIKE = '[data-remote="mfe_engage/LikeButton"]';
@@ -102,7 +111,7 @@ async function openPost(page: Page): Promise<Fixture> {
   }
   await loginAs(page, author);
   await showPost(page, url);
-  return { postId, url, author };
+  return { postId, url, author, standalone };
 }
 
 async function showPost(page: Page, url: string): Promise<void> {
@@ -162,16 +171,22 @@ test('24 a new comment appears on the card with the commenter name', async ({
 test('25 the oldest comment shows and More comments reveals the rest oldest first', async ({
   page,
 }) => {
-  const { postId } = await openPost(page);
+  const { postId, standalone } = await openPost(page);
   const thread = page.locator(THREAD);
   const items = thread.getByRole('listitem');
   await reply(page, postId, 'comment one', 1);
   await reply(page, postId, 'comment two', 2);
   await reply(page, postId, 'comment three', 3);
-  await expect(items).toHaveCount(1);
-  await expect(items.first()).toContainText('comment one');
-  await expect(thread.getByText('comment two')).toHaveCount(0);
-  await thread.getByRole('button', { name: 'More comments' }).click();
+  if (standalone) {
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toContainText('comment one');
+    await expect(thread.getByText('comment two')).toHaveCount(0);
+    await thread.getByRole('button', { name: 'More comments' }).click();
+  } else {
+    await expect(
+      thread.getByRole('button', { name: 'More comments' }),
+    ).toHaveCount(0);
+  }
   await expect(items).toHaveCount(3);
   await expect(items).toContainText([
     'comment one',
@@ -183,14 +198,16 @@ test('25 the oldest comment shows and More comments reveals the rest oldest firs
 test('26 the comment author deletes their own comment and only that comment', async ({
   page,
 }) => {
-  const { postId, url } = await openPost(page);
+  const { postId, url, standalone } = await openPost(page);
   const commenter = await newUser(page, 'Dana');
   await loginAs(page, commenter);
   await showPost(page, url);
   const thread = page.locator(THREAD);
   await reply(page, postId, 'keep this one', 1);
   await reply(page, postId, 'remove this one', 2);
-  await thread.getByRole('button', { name: 'More comments' }).click();
+  if (standalone) {
+    await thread.getByRole('button', { name: 'More comments' }).click();
+  }
   await expect(thread.getByRole('listitem')).toHaveCount(2);
   await thread
     .getByRole('listitem')
