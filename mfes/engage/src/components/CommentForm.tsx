@@ -15,7 +15,12 @@ export function CommentForm({ postId, userId }: CommentFormProps) {
       return;
     }
     setText('');
-    await addComment(postId, userId, body);
+    try {
+      await addComment(postId, userId, body);
+    } catch {
+      // A failed write gives the typed text back, unless the field was refilled meanwhile.
+      setText(current => (current === '' ? body : current));
+    }
   };
 
   return (

@@ -25,6 +25,22 @@ export default function CommentThread(props: {
   expanded: boolean;
 }) {
   const userId = useSessionUserId();
+  // Keyed so a new post or user starts from an empty thread, not the last one's.
+  return (
+    <CommentThreadBody
+      key={`${props.postId}:${userId ?? ''}`}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function CommentThreadBody(props: {
+  postId: string;
+  expanded: boolean;
+  userId: string | null;
+}) {
+  const { userId } = props;
   const thread = useStore(
     ['comments', 'users', 'posts'],
     () => loadThread(props.postId),

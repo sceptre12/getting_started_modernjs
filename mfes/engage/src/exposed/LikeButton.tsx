@@ -4,6 +4,18 @@ import { useSessionUserId } from '../hooks/useSessionUserId';
 
 export default function LikeButton(props: { postId: string }) {
   const userId = useSessionUserId();
+  // Keyed so a new post or user starts from an empty state, not the last one's.
+  return (
+    <LikeButtonBody
+      key={`${props.postId}:${userId ?? ''}`}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function LikeButtonBody(props: { postId: string; userId: string | null }) {
+  const { userId } = props;
   const liked = useStore(
     ['likes'],
     async () => (userId === null ? false : isLiked(props.postId, userId)),
@@ -21,7 +33,8 @@ export default function LikeButton(props: { postId: string }) {
         disabled={userId === null}
         onToggle={() => {
           if (userId !== null) {
-            toggleLike(props.postId, userId);
+            // A failed write leaves the pressed state as the store has it.
+            toggleLike(props.postId, userId).catch(() => undefined);
           }
         }}
       />

@@ -6,6 +6,18 @@ type ReblogState = { reblogged: boolean; ownPost: boolean };
 
 export default function ReblogButton(props: { postId: string }) {
   const userId = useSessionUserId();
+  // Keyed so a new post or user starts from an empty state, not the last one's.
+  return (
+    <ReblogButtonBody
+      key={`${props.postId}:${userId ?? ''}`}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function ReblogButtonBody(props: { postId: string; userId: string | null }) {
+  const { userId } = props;
   const state = useStore(
     ['reblogs', 'posts'],
     async (): Promise<ReblogState> => {
@@ -31,7 +43,10 @@ export default function ReblogButton(props: { postId: string }) {
         <ToggleButton
           label="Reblog"
           pressed={reblogged}
-          onToggle={() => toggleReblog(props.postId, offeredTo)}
+          onToggle={() => {
+            // A failed write leaves the pressed state as the store has it.
+            toggleReblog(props.postId, offeredTo).catch(() => undefined);
+          }}
         />
       ) : null}
     </span>

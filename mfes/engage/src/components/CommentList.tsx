@@ -26,7 +26,13 @@ export function CommentList({ rows, userId, postAuthorId }: CommentListProps) {
             <li key={comment.id} data-comment-id={comment.id}>
               <strong>{name}</strong> <span>{comment.body}</span>
               {canDelete ? (
-                <button type="button" onClick={() => deleteComment(comment.id)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    // A failed delete leaves the row as it is; the list reloads on the next change.
+                    deleteComment(comment.id).catch(() => undefined);
+                  }}
+                >
                   Delete comment
                 </button>
               ) : null}
