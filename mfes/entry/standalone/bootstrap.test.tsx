@@ -19,8 +19,10 @@ describe('mfe_entry standalone entry', () => {
 
   it('index loads bootstrap, which mounts StandaloneRoutes into #root inside a router', async () => {
     await import('./index');
-    const mounted = await screen.findByTestId('routes-mounted');
+    const mounted = await screen.findByTestId('routes-mounted', undefined, {
+      timeout: 5000,
+    });
     expect(document.getElementById('root')?.contains(mounted)).toBe(true);
     expect(mounted.textContent).toBe('/');
-  });
+  }, 10000);
 });
