@@ -5,12 +5,12 @@ A host shell plus six micro-frontends (MFEs), composed at runtime with Module Fe
 ## Prerequisites
 
 - Node 24.18.0 (the version in `.nvmrc`; with nvm run `nvm use`).
-- pnpm 9.15.9, pinned by `packageManager` in `package.json`. Every command below is written as `corepack pnpm@9.15.9 ...`, so no global `pnpm` is needed.
+- pnpm 9.15.9, pinned by `packageManager` in `package.json`. Every command below is written as `corepack pnpm@9.15.9 ...`, which needs no global `pnpm` for the command itself. The root scripts `build`, `typecheck` and `test` call plain `pnpm` internally, and `dev` does too through `scripts/run-composed.mjs`, so pnpm 9.15.9 must also resolve as `pnpm` on the `PATH` (for example after `corepack enable`).
 - The composed app uses port 41000 for the shell (see Ports).
 
 ## Run the bar
 
-Run these from the repository root, in this order, from a clean clone. `install --frozen-lockfile` does not run dependency scripts, so it does not fetch a browser; the second line installs the Chromium that the end-to-end tests use. `serve` keeps running: start it in the background (or a second terminal), wait until port 41000 answers, then run `e2e`.
+Run these from the repository root, in this order, from a clean clone. The second line installs the Chromium that the end-to-end tests use. `serve` keeps running: start it in the background (or a second terminal), wait until port 41000 answers, then run `e2e`.
 
 ```bash
 corepack pnpm@9.15.9 install --frozen-lockfile
@@ -59,7 +59,7 @@ Each MFE also runs on its own (its own dev server or production serve), on the p
 | `profiles` | `@funglr/mfe-profiles` | `mfe_profiles` | base+5 (41005) |
 | `feed` | `@funglr/mfe-feed` | `mfe_feed` | base+6 (41006) |
 
-For example, `corepack pnpm@9.15.9 --filter @funglr/mfe-feed dev` starts the feed MFE on 41006. A standalone MFE mounts its own routes; for modules it consumes from other MFEs it loads the real remotes when they are running, otherwise a stub.
+For example, `corepack pnpm@9.15.9 --filter @funglr/mfe-feed dev` starts the feed MFE on 41006. A standalone MFE mounts its own routes; for modules it consumes from other MFEs the real remotes are registered by default and their entry URLs resolve at runtime from `FUNGLR_PORT_BASE`, so those remotes must be running. Building with `FUNGLR_STUBS=1` instead aliases each consumed foreign remote module to its stub in the MFE's `standalone/stubs/`.
 
 ## Module Federation
 
