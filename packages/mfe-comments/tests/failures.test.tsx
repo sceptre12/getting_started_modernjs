@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as contract from '@funglr/contract';
 import {
   cleanup,
   fireEvent,
@@ -6,6 +7,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import CommentThread from '../src/exposed/CommentThread';
 
 const fail = vi.hoisted(() => ({ put: false, del: false }));
 
@@ -23,9 +25,6 @@ vi.mock('@funglr/contract', async importOriginal => {
         : actual.del(...args),
   };
 });
-
-const contract = await import('@funglr/contract');
-const { default: CommentThread } = await import('../src/exposed/CommentThread');
 
 beforeEach(async () => {
   fail.put = false;

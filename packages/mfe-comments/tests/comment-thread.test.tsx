@@ -95,8 +95,8 @@ describe('CommentThread', () => {
     fireEvent.change(box, { target: { value: 'Nice post' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await screen.findByText('Nice post');
-    expect(screen.getByText('Cam Tester')).toBeTruthy();
-    expect(box).toHaveProperty('value', '');
+    expect(await screen.findByText('Cam Tester')).toBeTruthy();
+    await waitFor(() => expect(box).toHaveProperty('value', ''));
     expect(await getAllByIndex('comments', 'postId', 'p1')).toHaveLength(1);
   });
 
