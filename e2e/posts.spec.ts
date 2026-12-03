@@ -95,15 +95,17 @@ test('22 the author deletes the post with Delete post and it is gone everywhere'
 
   // After a reload the post page renders no card, and the stored post and its comments are gone.
   await page.reload();
-  await expect(page.locator('#root')).not.toBeEmpty();
+  // The empty post page has no #root content to wait for, so retry the shared-store read until the share scope is ready.
+  await expect(async () => {
+    const stored = await callShared<Entity | null | undefined>(
+      page,
+      'getPost',
+      seeded.postId,
+    );
+    expect(stored ?? null).toBeNull();
+  }).toPass();
   await expect(card).toHaveCount(0);
   await expect(page.getByText('first reply')).toHaveCount(0);
-  const stored = await callShared<Entity | null | undefined>(
-    page,
-    'getPost',
-    seeded.postId,
-  );
-  expect(stored ?? null).toBeNull();
   const comments = await callShared<Entity[]>(
     page,
     'listComments',
