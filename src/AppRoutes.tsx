@@ -12,7 +12,7 @@ export function AppRoutes() {
           key={path}
           path={path}
           element={
-            <Guard access={access}>
+            <Guard key={path} access={access}>
               <Suspense fallback={<p>Loading...</p>}>
                 <Component />
               </Suspense>

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Navigate } from '@modern-js/runtime/router';
 import { getSessionUserId } from '@funglr/shared';
 import type { Access } from './routeTable';
-import { DASHBOARD_PATH, LOGIN_PATH } from './routeTable';
+import { isLogOutInProgress } from './logOut';
+import { DASHBOARD_PATH, HOME_PATH, LOGIN_PATH } from './routeTable';
 import { useSessionUserId } from './useSession';
 
 /** Where a visitor with this session state is sent for a route of this access, or null to let them in. */
@@ -17,10 +18,14 @@ export function guardTarget(access: Access, userId: string | null) {
   return null;
 }
 
-/** Logged-in routes follow the session (a log out elsewhere sends the visitor to /login). */
+/**
+ * Logged-in routes follow the session (a log out elsewhere sends the visitor to /login); a Log Out started by
+ * the shell's own nav sends the visitor to /home.
+ */
 function LoggedInGuard({ children }: { children: ReactNode }) {
   const userId = useSessionUserId();
-  const target = guardTarget('logged-in', userId);
+  const guarded = guardTarget('logged-in', userId);
+  const target = guarded && isLogOutInProgress() ? HOME_PATH : guarded;
   return target ? <Navigate to={target} replace /> : <>{children}</>;
 }
 

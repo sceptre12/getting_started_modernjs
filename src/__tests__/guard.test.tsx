@@ -5,6 +5,7 @@ import { clearSession, setSession } from '@funglr/shared';
 
 import { guardTarget } from '../Guard';
 import { AppRoutes } from '../AppRoutes';
+import { finishLogOut, startLogOut } from '../logOut';
 
 const loadRemote = vi.hoisted(() => vi.fn());
 vi.mock('@module-federation/enhanced/runtime', () => ({ loadRemote }));
@@ -42,6 +43,7 @@ describe('route table', () => {
   afterEach(cleanup);
   beforeEach(() => {
     clearSession();
+    finishLogOut();
     loadRemote.mockClear();
   });
 
@@ -85,10 +87,42 @@ describe('route table', () => {
     expect(await screen.findByText(`loaded ${id}`)).toBeTruthy();
   });
 
-  it('signed in: /login and /signup go to /dashboard on route entry', async () => {
+  it.each(['/login', '/signup'])(
+    'signed in: %s goes to /dashboard on route entry',
+    async path => {
+      setSession('u1');
+      renderAt(path);
+      expect(await screen.findByText('loaded mfe_feed/Dashboard')).toBeTruthy();
+    },
+  );
+
+  it('signed in: an unknown path goes to /home', async () => {
     setSession('u1');
-    renderAt('/login');
-    expect(await screen.findByText('loaded mfe_feed/Dashboard')).toBeTruthy();
+    renderAt('/nowhere/at/all');
+    expect(await screen.findByText('loaded mfe_entry/Home')).toBeTruthy();
+  });
+
+  it('follows a session event on a logged-in route: a log out sends the visitor to /login', async () => {
+    setSession('u1');
+    renderAt('/people');
+    expect(await screen.findByText('loaded mfe_profiles/People')).toBeTruthy();
+    act(() => {
+      clearSession();
+    });
+    expect(await screen.findByText('loaded mfe_entry/Login')).toBeTruthy();
+    expect(screen.queryByText('loaded mfe_profiles/People')).toBeNull();
+  });
+
+  it('a session event during a Log Out started by the nav sends the visitor to /home, not /login', async () => {
+    setSession('u1');
+    renderAt('/people');
+    expect(await screen.findByText('loaded mfe_profiles/People')).toBeTruthy();
+    act(() => {
+      startLogOut();
+      clearSession();
+    });
+    expect(await screen.findByText('loaded mfe_entry/Home')).toBeTruthy();
+    expect(screen.queryByText('loaded mfe_entry/Login')).toBeNull();
   });
 
   it('does not redirect from /login on a session event while mounted', async () => {

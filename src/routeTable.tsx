@@ -10,11 +10,11 @@ export interface AppRoute {
   Component: ComponentType;
 }
 
-/** The route table of contracts/ui-names.md: each path mapped to its remote module. `/` and unknown paths redirect to /home. */
 export const HOME_PATH = '/home';
 export const LOGIN_PATH = '/login';
 export const DASHBOARD_PATH = '/dashboard';
 
+/** The route table of contracts/ui-names.md: each path mapped to its remote module. `/` and unknown paths redirect to /home. */
 export const routeTable: AppRoute[] = [
   { path: '/home', access: 'all', Component: lazyRemote('mfe_entry/Home') },
   { path: '/about', access: 'all', Component: lazyRemote('mfe_entry/About') },
