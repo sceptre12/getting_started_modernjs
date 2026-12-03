@@ -12,7 +12,7 @@ Prove that the shell loads remotes from their own production builds with one ins
 - Relevant contracts: `contracts/mfe-interfaces.md`, `contracts/workspace-and-ports.md`, `contracts/events.md`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab-team-a/architecture.md` section 5 and 7 (sub-task st1)
 - Dependencies: blocked-by unit u2 (its Integrator item `i2` is merged first)
-- Unit worktree and gate: run the verifier of section 9 from the worktree; node via `export PATH=/Users/xavier/.nvm/versions/node/v24.18.0/bin:$PATH`; pnpm via `corepack pnpm@9.15.9`.
+- Unit worktree and gate: run the verifier of section 9 from the worktree; node via `export PATH=/Users/xavier/.nvm/versions/node/v24.18.0/bin:$PATH`; pnpm via plain `pnpm` (the tier denies `corepack`; first `export PATH=/Users/xavier/delivery/run-1-20261203/tools/node_modules/.bin:$PATH`, pnpm 9.15.9 is installed there by the desk; wherever this file says `corepack pnpm@9.15.9` run `pnpm` instead, except text that the README must contain).
 
 ## 3. Scope
 **In scope:**
