@@ -10,7 +10,7 @@ test('1 logged-out home shows the brand and the Home module of mfe_entry', async
   await expect(page.locator('[data-remote="mfe_entry/Home"]')).toBeVisible();
 });
 
-test('2 server answers 200 with the host HTML on a direct load and on a reload of a nested path', async ({
+test('1 server answers 200 with the host HTML on a direct load and on a reload of a nested path', async ({
   page,
 }) => {
   const response = await page.goto('/compose/text');
