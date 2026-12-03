@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "scripts": {
     "reset": "npx rimraf ./**/node_modules",
-    "dev": "modern dev",
-    "build": "modern build",
+    "dev": "node scripts/run-composed.mjs dev",
+    "dev:shell": "modern dev",
+    "build": "pnpm --filter './mfes/*' --workspace-concurrency=1 run build && modern build && node scripts/check-remote-entries.mjs",
+    "build:shell": "modern build",
+    "serve": "node scripts/run-composed.mjs serve",
+    "serve:shell": "node scripts/serve-dist.mjs shell",
     "start": "modern start",
-    "serve": "modern serve",
     "new": "modern new",
-    "lint": "modern lint",
+    "lint": "eslint --ext .js,.jsx,.ts,.tsx --no-error-on-unmatched-pattern src mfes packages e2e scripts modern.config.ts vitest.config.mts",
+    "typecheck": "pnpm --filter './mfes/*' --filter './packages/*' run typecheck && tsc --noEmit -p tsconfig.json",
+    "test": "pnpm --filter './mfes/*' --filter './packages/*' run test && vitest run",
+    "e2e": "playwright test",
     "prepare": "husky install",
     "upgrade": "modern upgrade"
   },
@@ -22,26 +28,35 @@
   },
   "eslintIgnore": [
     "node_modules/",
-    "dist/"
+    "dist/",
+    "src/.eslintrc.js"
   ],
   "dependencies": {
+    "@funglr/shared": "workspace:*",
     "@modern-js/runtime": "2.58.2",
     "react": "~18.2.0",
     "react-dom": "~18.2.0"
   },
   "devDependencies": {
+    "@modern-js-app/eslint-config": "2.58.2",
     "@modern-js/app-tools": "2.58.2",
     "@modern-js/eslint-config": "2.58.2",
     "@modern-js/tsconfig": "2.58.2",
-    "@modern-js-app/eslint-config": "2.58.2",
-    "typescript": "~5.0.4",
+    "@module-federation/enhanced": "2.9.5",
+    "@playwright/test": "1.65.2",
+    "@testing-library/react": "16.3.3",
     "@types/jest": "~29.2.4",
     "@types/node": "~16.11.7",
     "@types/react": "~18.0.26",
     "@types/react-dom": "~18.0.10",
+    "fake-indexeddb": "6.2.8",
+    "husky": "~8.0.1",
+    "jsdom": "31.0.1",
     "lint-staged": "~13.1.0",
     "prettier": "~2.8.1",
-    "husky": "~8.0.1",
-    "rimraf": "~3.0.2"
-  }
+    "rimraf": "~3.0.2",
+    "typescript": "~5.0.4",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@9.15.9"
 }

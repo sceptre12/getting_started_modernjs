@@ -9,6 +9,15 @@
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "shared", "config", "modern.config.ts"],
+  "include": [
+    "src",
+    "shared",
+    "config",
+    "scripts",
+    "e2e",
+    "playwright.config.ts",
+    "modern.config.ts",
+    "vitest.config.mts"
+  ],
   "exclude": ["**/node_modules"]
 }
