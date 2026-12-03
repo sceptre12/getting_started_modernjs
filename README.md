@@ -1,80 +1,186 @@
 # Funglr (Team B: Modern.js 2.x + module federation)
 
-A pnpm workspace: one shell (`packages/shell`), six micro-frontends
-(`packages/mfe-welcome`, `mfe-compose`, `mfe-posts`, `mfe-comments`,
-`mfe-people`, `mfe-feed`) and a shared data contract (`packages/contract`).
-All data lives in browser storage (IndexedDB plus `localStorage`); there is
-no backend. The design is in `plan/architecture.md`.
+A pnpm workspace: one shell (`packages/shell`), six micro-frontends (MFEs) and a
+shared data contract (`packages/contract`). All data lives in browser storage
+(IndexedDB plus `localStorage`); there is no backend. The design is in
+`plan/architecture.md`; the final report is `AB-REPORT.md`; the run records are in
+`records/`.
 
-Requirements: macOS or Linux, Node 24 (`.nvmrc`), and pnpm 9.15.9 through
-corepack. If `pnpm` is not on your PATH, write `corepack pnpm@9.15.9` instead
-of `pnpm` in every command below.
+## Requirements
 
-## Install
+- macOS host, Node 24.18.0 (`.nvmrc` holds `24`; `nvm use` picks a Node 24), pnpm 9.15.9
+  through corepack. Every command below spells `corepack pnpm@9.15.9` so no global pnpm is needed.
+- A free port 42000 (the composed app), plus 42021-42026 for standalone runs.
 
-```sh
-corepack pnpm@9.15.9 install --frozen-lockfile
-pnpm e2e:install        # downloads the Playwright chromium browser (once)
-```
-
-## Scripts
-
-| Command | What it does |
-|---|---|
-| `pnpm lint` | ESLint with `--fix` over the whole workspace; leaves `git status` clean on committed code |
-| `pnpm typecheck` | `tsc --noEmit` in every package and at the root |
-| `pnpm build` | production build of the shell and all six MFEs |
-| `pnpm test` | unit tests (vitest) in every package |
-| `pnpm serve` | serves the composed production build (run `pnpm build` first) |
-| `pnpm e2e` | Playwright end-to-end tests against the running app |
-| `pnpm serve:mfe` | serves one MFE on its own, see "Standalone runs" |
-
-## Run the composed app (port 42000)
+## From a clean clone to the bar (steps 1-7)
 
 ```sh
-pnpm build
-pnpm serve              # http://localhost:42000 (set PORT to use another port)
+git clone --single-branch --branch ab/team-b https://github.com/sceptre12/getting_started_modernjs
+cd getting_started_modernjs
 ```
 
-In a second terminal, with the app running:
+1. Install, then download the Playwright chromium browser (once; a no-op when cached):
+   ```sh
+   corepack pnpm@9.15.9 install --frozen-lockfile
+   corepack pnpm@9.15.9 e2e:install
+   ```
+2. Lint (runs ESLint with `--fix`; `git status` stays clean on committed code):
+   ```sh
+   corepack pnpm@9.15.9 lint && test -z "$(git status --porcelain)"
+   ```
+3. Typecheck: `corepack pnpm@9.15.9 typecheck`
+4. Build the shell and all six MFEs: `corepack pnpm@9.15.9 build`
+5. Unit tests (at least one test file per MFE): `corepack pnpm@9.15.9 test`
+6. Serve the composed production build. It needs step 4 (`build`) first, and serves
+   `http://localhost:42000` (set `PORT` to use another port). It answers 200 on
+   `http://localhost:42000/home` within a few seconds.
+   ```sh
+   corepack pnpm@9.15.9 serve
+   ```
+7. In a second terminal, with the app running, run the end-to-end tests (Playwright, real
+   browser, real clicks and typing; 70 tests covering behaviours 1-35):
+   ```sh
+   corepack pnpm@9.15.9 e2e
+   E2E_BASE_URL=http://localhost:42049 corepack pnpm@9.15.9 e2e   # another port, if you served with PORT=42049
+   ```
+   `pnpm e2e` targets `http://localhost:42000` by default.
+
+Check the test names (each starts with its behaviour number; numbers 1-35 all covered):
+`node scripts/check-e2e-names.mjs` (add `--format-only` to skip the 1-35 coverage rule).
+
+## Step 8: each MFE standalone
+
+Each MFE is a complete Modern.js app with its own build (`packages/mfe-<name>/dist`), its
+own dev server and its own standalone production serve. Run `corepack pnpm@9.15.9 build` once (step 4)
+first; the standalone serve of any MFE then works, and an MFE that mounts another MFE
+(feed, people, posts) loads it at runtime from that MFE's build, as in the composed app.
+
+**Data for every standalone run ("shared storage").** "Routes working against the shared
+storage" is read as the shared storage contract (decision D4): every MFE uses the same
+IndexedDB database, stores and keys through `@funglr/contract`. Browser storage is per
+origin (scheme, host and port), so a standalone port starts with its own empty database of
+that schema. Get data first, in one of two ways:
+
+1. Default: click "Seed demo data" in the bar at the top of the page, then "Sign in as demo
+   user".
+2. Or use the composed app's data: stop `corepack pnpm@9.15.9 serve`, then serve the MFE on the composed
+   port with `PORT=42000 APP=mfe-<name> corepack pnpm@9.15.9 serve:mfe`. It reads the same
+   `http://localhost:42000` storage.
+
+Run the MFE sections from the repo root (after `corepack pnpm@9.15.9 build`).
+
+### mfe-welcome (standalone port 42021)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: `/home`, `/about`, `/contact`, `/signup`, `/login` (exposes `LogOutButton`, used by the shell nav).
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-welcome build`
+- Run alone: `APP=mfe-welcome corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42021`; open `http://localhost:42021/login`.
+  (Also `cd packages/mfe-welcome && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-welcome && corepack pnpm@9.15.9 dev` on port 42011.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-welcome test`
+
+### mfe-compose (standalone port 42022)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: `/compose/text`, `/compose/image`, `/compose/audio`.
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-compose build`
+- Run alone: `APP=mfe-compose corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42022`; open `http://localhost:42022/compose/image`.
+  (Also `cd packages/mfe-compose && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-compose && corepack pnpm@9.15.9 dev` on port 42012.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-compose test`
+
+### mfe-posts (standalone port 42023)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: `/post/:postId`.
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-posts build`
+- Run alone: `APP=mfe-posts corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42023`; open `http://localhost:42023/post/<id>` (open a post from a card heading, or use any id).
+  (Also `cd packages/mfe-posts && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-posts && corepack pnpm@9.15.9 dev` on port 42013.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-posts test`
+
+### mfe-comments (standalone port 42024)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: none in the composed app (it exposes `CommentThread`, mounted inside post cards); standalone it serves `/`, a list of posts from storage, each with its comment thread.
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-comments build`
+- Run alone: `APP=mfe-comments corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42024`; open `http://localhost:42024/`.
+  (Also `cd packages/mfe-comments && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-comments && corepack pnpm@9.15.9 dev` on port 42014.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-comments test`
+
+### mfe-people (standalone port 42025)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: `/user/:userId`, `/people`.
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-people build`
+- Run alone: `APP=mfe-people corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42025`; open `http://localhost:42025/people`.
+  (Also `cd packages/mfe-people && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-people && corepack pnpm@9.15.9 dev` on port 42015.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-people test`
+
+### mfe-feed (standalone port 42026)
+
+Data first: click "Seed demo data", then "Sign in as demo user" (or serve it with
+`PORT=42000` to use the composed app's data; "shared storage" is read as the shared
+storage contract, D4).
+
+- Owned routes: `/dashboard`.
+- Build alone: `corepack pnpm@9.15.9 --filter ./packages/mfe-feed build`
+- Run alone: `APP=mfe-feed corepack pnpm@9.15.9 serve:mfe` serves `http://localhost:42026`; open `http://localhost:42026/dashboard`.
+  (Also `cd packages/mfe-feed && corepack pnpm@9.15.9 serve`.)
+- Dev server: `cd packages/mfe-feed && corepack pnpm@9.15.9 dev` on port 42016.
+- Unit tests: `corepack pnpm@9.15.9 --filter ./packages/mfe-feed test`
+
+## Development servers and ports
+
+`corepack pnpm@9.15.9 dev` inside a package starts its dev server: shell 42010, welcome 42011, compose
+42012, posts 42013, comments 42014, people 42015, feed 42016. Dev builds write to
+`dist-dev/`, never to the `dist/` that `serve` serves (decision D25). Port map: composed
+app 42000, dev 42010-42016, standalone 42021-42026 (`scripts/ports.mjs`).
+
+## How MFEs are counted
+
+The MFEs are the 6 files `packages/mfe-*/dist/remoteEntry.js`:
 
 ```sh
-pnpm e2e                # targets http://localhost:42000
-E2E_BASE_URL=http://localhost:42030 pnpm e2e   # target another port
+ls packages/mfe-*/dist/remoteEntry.js | wc -l     # 6
 ```
 
-The app answers 200 on `http://localhost:42000/home` a few seconds after
-`pnpm serve` starts.
+The shell is the host: it exposes nothing, so it emits no `remoteEntry.js`, and its
+federation config sets `manifest: false`, so it emits no `mf-manifest.json` either. Each
+MFE's `dist/` holds both `remoteEntry.js` and `mf-manifest.json`.
 
-## Standalone runs (one MFE on its own)
+## Workspace layout
 
-Each MFE is a complete app. After `pnpm build`, serve one of them alone:
-
-```sh
-APP=mfe-posts pnpm serve:mfe      # http://localhost:42023/post/<id>
+```text
+package.json, pnpm-workspace.yaml, pnpm-lock.yaml   workspace root (scripts, one lockfile)
+packages/contract/     shared types, storage keys, db, session, events, exposed prop types (not an MFE)
+packages/shell/        host: layout, nav, footer, route table, auth guard, redirects (behaviours 1-4, 6, 7)
+packages/mfe-welcome/  home, about, contact, signup, login, log out (5, 8-14)
+packages/mfe-compose/  compose bar and text, image, audio forms (15-20)
+packages/mfe-posts/    post card, post list, post page (21, 22, 27-29, 34)
+packages/mfe-comments/ comment thread (23-26)
+packages/mfe-people/   profile and people pages, follow (30-32)
+packages/mfe-feed/     dashboard (33, 35)
+e2e/                   Playwright specs and support helpers
+scripts/               serve.mjs (composed and standalone serve), ports.mjs, check-e2e-names.mjs
+plan/                  architecture, dispatch plan, open questions
+records/               timeline, PRs, usage, incidents, decisions, backlog
+AB-REPORT.md           final report
 ```
-
-Standalone ports: welcome 42021, compose 42022, posts 42023, comments 42024,
-people 42025, feed 42026.
-
-A standalone run starts with its own empty database (browser storage is per
-origin, and each port is its own origin). First get data, then use the MFE:
-
-1. Click "Seed demo data" in the bar at the top of the page, then "Sign in as
-   demo user".
-2. Or serve the MFE on the composed port to share the composed app's data:
-   stop `pnpm serve`, then `PORT=42000 APP=mfe-posts pnpm serve:mfe`.
-
-## Development servers
-
-`pnpm dev` inside a package starts its dev server: shell 42010, welcome 42011,
-compose 42012, posts 42013, comments 42014, people 42015, feed 42016. Dev
-builds write to `dist-dev/`, never to the `dist/` that `pnpm serve` serves.
-
-## End-to-end tests
-
-`e2e/*.spec.ts` run in chromium with real clicks and typing only. Every test
-name starts with its behaviour number (`01 ...`, `21 ...`). Check the naming
-with `node scripts/check-e2e-names.mjs` (add `--format-only` to skip the
-rule that numbers 1-35 are all covered). Shared helpers are in
-`e2e/support/`.
