@@ -42,6 +42,8 @@ async function authorWithPost(
 async function reply(thread: Locator, text: string): Promise<void> {
   await thread.getByLabel(REPLY).fill(text);
   await thread.getByRole('button', { name: 'Submit' }).click();
+  // The box clears once the comment is saved; wait so the next reply is not wiped.
+  await expect(thread.getByLabel(REPLY)).toHaveValue('');
 }
 
 /** Open another user's profile by URL (the session is in localStorage). */
@@ -91,7 +93,9 @@ test('24 a new comment appears on the card with the commenter name, at once and 
   await reply(thread, 'my first reply');
   await expect(thread.getByText('my first reply')).toBeVisible();
   await expect(
-    thread.getByText(`${author.firstName} ${author.lastName}`),
+    thread
+      .getByRole('region', { name: 'Comments' })
+      .getByText(`${author.firstName} ${author.lastName}`),
   ).toBeVisible();
   await expect(thread.getByLabel(REPLY)).toHaveValue('');
   await page.reload();
@@ -114,7 +118,9 @@ test('24 a comment by another user shows their name', async ({
   await reply(thread, 'hello from the visitor');
   await expect(thread.getByText('hello from the visitor')).toBeVisible();
   await expect(
-    thread.getByText(`${visitor.firstName} ${visitor.lastName}`),
+    thread
+      .getByRole('region', { name: 'Comments' })
+      .getByText(`${visitor.firstName} ${visitor.lastName}`),
   ).toBeVisible();
 });
 
@@ -235,7 +241,9 @@ test('22 deleting a commented post removes the post and its thread from the prof
   ).toBeVisible();
   const postPath = await openPostPage(page, title);
   await page.getByRole('button', { name: 'Delete post' }).click();
+  await expect(page.getByText('Post not found')).toBeVisible();
   await visitProfile(page, userId);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(card(page, title)).toHaveCount(0);
   await expect(page.getByText('a comment that must go too')).toHaveCount(0);
   await page.goto(postPath);
