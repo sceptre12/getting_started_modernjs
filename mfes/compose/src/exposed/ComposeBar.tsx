@@ -1,10 +1,18 @@
-import { useCounter } from '@funglr/shared';
+import { useNavigate } from '@modern-js/runtime/router';
 
 export default function ComposeBar() {
-  const count = useCounter();
+  const navigate = useNavigate();
   return (
     <section data-remote="mfe_compose/ComposeBar">
-      mfe_compose/ComposeBar <output data-counter>{count}</output>
+      <button type="button" onClick={() => navigate('/compose/text')}>
+        Text
+      </button>
+      <button type="button" onClick={() => navigate('/compose/image')}>
+        Image
+      </button>
+      <button type="button" onClick={() => navigate('/compose/audio')}>
+        Audio
+      </button>
     </section>
   );
 }
