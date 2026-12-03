@@ -1,5 +1,11 @@
-import { Stub } from '../stub';
-
 export default function ContactPage() {
-  return <Stub name="funglr_welcome/ContactPage" />;
+  return (
+    <section>
+      <h1>Contact</h1>
+      <p>
+        Questions about Funglr? Write to the Funglr Corporation, 2058 Spore
+        Lane, Mycelium City.
+      </p>
+    </section>
+  );
 }
