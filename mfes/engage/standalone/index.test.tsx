@@ -12,7 +12,7 @@ describe('mfe_engage standalone entry', () => {
   });
 
   it('mounts StandaloneRoutes into #root inside a router', async () => {
-    await import('./index');
+    await import('./bootstrap');
     const mounted = await screen.findByTestId('routes-mounted');
     expect(document.getElementById('root')?.contains(mounted)).toBe(true);
   });
