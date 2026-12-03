@@ -237,9 +237,7 @@ test('3 guarded routes redirect: logged out to /login, logged in away from /logi
   }
 });
 
-test('4 / and an unknown path redirect to /home, logged out and logged in', async ({
-  page,
-}) => {
+test('4 / and an unknown path redirect to /home', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator(remote('mfe_entry/Home'))).toBeVisible();
