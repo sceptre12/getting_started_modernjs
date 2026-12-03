@@ -26,6 +26,7 @@ vi.mock('@funglr/shared', () => ({
       : { firstName: 'Bo', lastName: 'Peep' },
   getSessionUserId: () => session,
   deletePost: (id: string) => deletePost(id),
+  onSession: () => () => undefined,
   notesCount: async () => 3,
   listComments: async () => [{ id: 'c1', body: 'nice' }],
   useStore: <T,>(_stores: string[], loader: () => Promise<T> | T) => {

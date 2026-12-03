@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   deletePost,
   getPost,
   getSessionUserId,
   getUser,
+  onSession,
   useStore,
 } from '@funglr/shared';
 import CommentThread from 'mfe_engage/CommentThread';
@@ -14,19 +15,50 @@ import { loadCardData } from './loadCardData';
 
 type Props = { postId: string; rebloggedBy?: string; expanded: boolean };
 
-function useFileUrl(file: { blob: Blob } | undefined): string | undefined {
-  const [url, setUrl] = useState<string | undefined>(undefined);
-  const blob = file?.blob;
+type CardFile = { name: string; mime: string; size: number; blob: Blob };
+
+/** A reload returns a fresh Blob for the same stored file; key on the file's identity, not the Blob object. */
+const fileKey = (
+  postId: string | undefined,
+  file: CardFile | undefined,
+): string | null =>
+  file
+    ? `${postId}\u0000${file.name}\u0000${file.mime}\u0000${file.size}`
+    : null;
+
+function useFileUrl(
+  postId: string | undefined,
+  file: CardFile | undefined,
+): string | undefined {
+  const [made, setMade] = useState<{ key: string; url: string } | undefined>(
+    undefined,
+  );
+  const key = fileKey(postId, file);
+  const blobRef = useRef<Blob | undefined>(undefined);
+  blobRef.current = file?.blob;
   useEffect(() => {
-    if (!blob || typeof window.URL.createObjectURL !== 'function') {
-      setUrl(undefined);
+    const blob = blobRef.current;
+    if (
+      key === null ||
+      !blob ||
+      typeof window.URL.createObjectURL !== 'function'
+    ) {
+      setMade(undefined);
       return undefined;
     }
-    const made = window.URL.createObjectURL(blob);
-    setUrl(made);
-    return () => window.URL.revokeObjectURL(made);
-  }, [blob]);
-  return url;
+    const url = window.URL.createObjectURL(blob);
+    setMade({ key, url });
+    return () => window.URL.revokeObjectURL(url);
+  }, [key]);
+  // never hand the previous post's URL to the new post for the render before the effect runs
+  return made && made.key === key ? made.url : undefined;
+}
+
+/** The signed-in user id, kept current from the contract's funglr:session event; undefined until the first event. */
+function useLiveSession(): string | null | undefined {
+  const [session, setSession] = useState<string | null | undefined>(undefined);
+  useEffect(() => onSession(d => setSession(d.userId)), []);
+  return session;
 }
 
 /** The post card shared by the exposed PostCard (collapsed thread) and PostPage (expanded thread). */
@@ -37,12 +69,17 @@ export function PostCardView({ postId, rebloggedBy, expanded }: Props) {
       loadCardData({ getPost, getUser, getSessionUserId }, postId, rebloggedBy),
     [postId, rebloggedBy],
   );
-  const fileUrl = useFileUrl(data?.post.file);
+  const fileUrl = useFileUrl(data?.post.id, data?.post.file);
+  const liveSession = useLiveSession();
 
   if (!data) {
     return null;
   }
-  const { post, authorName, rebloggerName, isAuthor } = data;
+  const { post, authorName, rebloggerName } = data;
+  const isAuthor =
+    liveSession === undefined
+      ? data.isAuthor
+      : liveSession !== null && liveSession === post.authorId;
 
   return (
     <article data-remote="mfe_posts/PostCard" data-postid={post.id}>

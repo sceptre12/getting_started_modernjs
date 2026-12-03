@@ -17,6 +17,7 @@ type TestPost = {
 
 const state = vi.hoisted(() => ({
   session: 'u1' as string | null,
+  sessionListeners: [] as Array<(d: { userId: string | null }) => void>,
   storeCalls: [] as Array<{ stores: string[]; deps: unknown[] }>,
 }));
 const deletePost = vi.hoisted(() => vi.fn(async (_id: string) => undefined));
@@ -92,6 +93,12 @@ vi.mock('@funglr/shared', () => ({
   getUser: async (id: string) => users[id],
   getSessionUserId: () => state.session,
   deletePost: (id: string) => deletePost(id),
+  onSession: (cb: (d: { userId: string | null }) => void) => {
+    state.sessionListeners.push(cb);
+    return () => {
+      state.sessionListeners = state.sessionListeners.filter(l => l !== cb);
+    };
+  },
   // same contract as the real useStore: reload when the table list or a dep changes
   useStore: <T,>(
     stores: string[],
@@ -161,6 +168,7 @@ const attr = (testId: string, name: string) =>
 describe('PostCardView', () => {
   beforeEach(() => {
     state.session = 'u1';
+    state.sessionListeners = [];
     state.storeCalls = [];
     counter = 0;
     deletePost.mockReset();
@@ -299,6 +307,28 @@ describe('PostCardView', () => {
     expect(screen.getByRole('article')).toBeTruthy();
   });
 
+  it('follows a session change: Delete post appears on login and disappears on logout', async () => {
+    state.session = null;
+    render(<PostCard postId="p1" />);
+    await screen.findByRole('article');
+    expect(screen.queryByRole('button', { name: 'Delete post' })).toBeNull();
+    expect(state.sessionListeners).toHaveLength(1);
+    act(() => state.sessionListeners.forEach(l => l({ userId: 'u2' })));
+    expect(screen.queryByRole('button', { name: 'Delete post' })).toBeNull();
+    act(() => state.sessionListeners.forEach(l => l({ userId: 'u1' })));
+    expect(screen.getByRole('button', { name: 'Delete post' })).toBeTruthy();
+    act(() => state.sessionListeners.forEach(l => l({ userId: null })));
+    expect(screen.queryByRole('button', { name: 'Delete post' })).toBeNull();
+  });
+
+  it('unsubscribes from the session event on unmount', async () => {
+    const { unmount } = render(<PostCard postId="p1" />);
+    await screen.findByRole('article');
+    expect(state.sessionListeners).toHaveLength(1);
+    unmount();
+    expect(state.sessionListeners).toHaveLength(0);
+  });
+
   it('hides Delete post when nobody is signed in', async () => {
     state.session = null;
     render(<PostCard postId="p1" />);
@@ -333,6 +363,66 @@ describe('PostCardView', () => {
       expect(img.getAttribute('src')).toBe('blob:made-2');
       expect(revokeObjectURL).toHaveBeenCalledWith('blob:made-1');
       expect(createObjectURL).toHaveBeenCalledWith(posts.img2.file?.blob);
+    });
+
+    it('keeps the object URL across a reload that returns an equal file in a new Blob', async () => {
+      const copy = () => ({
+        ...posts.img1,
+        file: {
+          ...(posts.img1.file as NonNullable<TestPost['file']>),
+          blob: new Blob(['abc'], { type: 'image/png' }),
+        },
+      });
+      getPost.mockImplementation(async () => copy());
+      const { rerender } = render(<PostCard postId="img1" rebloggedBy="u2" />);
+      await screen.findByRole('img', { name: 'Fungi photo' });
+      expect(getPost).toHaveBeenCalledTimes(1);
+      rerender(<PostCard postId="img1" rebloggedBy="u3" />);
+      await screen.findByText('Reblogged by Cy Young');
+      expect(getPost).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole('img').getAttribute('src')).toBe('blob:made-1');
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+    });
+
+    it('replaces the object URL when the same post comes back with a different file', async () => {
+      const { rerender } = render(<PostCard postId="img1" rebloggedBy="u2" />);
+      await screen.findByRole('img', { name: 'Fungi photo' });
+      getPost.mockImplementation(async () => ({
+        ...posts.img1,
+        file: {
+          name: 'a.png',
+          mime: 'image/png',
+          size: 99,
+          blob: new Blob(['different'], { type: 'image/png' }),
+        },
+      }));
+      rerender(<PostCard postId="img1" rebloggedBy="u3" />);
+      await vi.waitFor(() =>
+        expect(screen.getByRole('img').getAttribute('src')).toBe('blob:made-2'),
+      );
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:made-1');
+      expect(createObjectURL).toHaveBeenCalledTimes(2);
+    });
+
+    it('never shows the previous post URL on the new post while the new URL is made', async () => {
+      const seen: Array<string | null> = [];
+      const { rerender } = render(<PostCard postId="img1" />);
+      await screen.findByRole('img', { name: 'Fungi photo' });
+      const watch = new MutationObserver(() => {
+        const el = document.querySelector('img');
+        seen.push(el ? `${el.alt}|${el.src}` : null);
+      });
+      watch.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        childList: true,
+      });
+      rerender(<PostCard postId="img2" />);
+      await screen.findByRole('img', { name: 'Second photo' });
+      await settle();
+      watch.disconnect();
+      expect(seen).not.toContain('Second photo|blob:made-1');
     });
 
     it('drops the image when the next post has no file', async () => {
