@@ -45,8 +45,15 @@ Each row is one subagent dispatch as reported by the harness (total tokens, tool
 | 2026-12-03T07:08:18Z | U7 e2e audit + checker tuning + clean-clone bar run | sonnet | 125,708 | 43 | 461 s |
 | 2026-12-03T07:15Z | U7 D27 Data-paragraph tests + clean-clone rerun (resumed; 136,168 cumulative for the agent) | sonnet | 136,168 cumulative | 9 | 266 s |
 | 2026-12-03T07:20Z | U7 verifier: clean-clone bar run + 1-35 line-by-line read: MERGE-READY, 3 minor gaps | sonnet | 93,388 | 18 | 196 s |
+| 2026-12-03T07:23Z | U8 README + AB-REPORT + records | sonnet | 87,255 | 16 | 125 s |
+| 2026-12-03T07:25Z | U8 doc-reviewer: 0B/0M/9 Advisory | sonnet | 78,947 | 11 | 66 s |
+| 2026-12-03T07:26Z | U8 fresh reader (README from clean clone): READER-BLOCKED at step 8 (no seeded post id) | haiku | 67,317 | 20 | 144 s |
+| 2026-12-03T07:29Z | U8 README seeded ids + AB-REPORT doc fixes (resumed; 98,301 cumulative for the agent) | sonnet | 98,301 cumulative | 6 | 46 s |
+| 2026-12-03T07:33Z | U8 fresh reader re-run (posts, people, feed step 8): READER-OK, 1 mismatch in README text (people list) | haiku | 55,757 | 14 | 157 s |
+| 2026-12-03T07:34Z | U8 README wording fixes (resumed; 99,264 cumulative for the agent) | sonnet | 99,264 cumulative | 1 | 14 s |
+| 2026-12-03T07:37Z | Final clean-clone bar run on 756573c: all steps exit 0, 70/70 e2e on default 42000 | haiku | 44,145 | 15 | 130 s |
 
 ## Orchestrator runs (Paperclip)
 - 7f3a99a5-51d3-4bb5-b566-c4115b7ca486 (failed 05:01:24Z)
 - 7453e9c9-b60d-4aaa-beb1-ac5036e823a1 (started 05:02:01Z, cancelled 05:04:52Z)
-- 07fc6a7e-01aa-41c4-a4de-e96ec4a7325c (started 05:05Z)
+- 07fc6a7e-01aa-41c4-a4de-e96ec4a7325c (started 05:05Z; ran the whole build to the final commit; its own Opus orchestrator tokens are in the Paperclip run record)

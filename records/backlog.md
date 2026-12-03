@@ -12,10 +12,10 @@
 | PR #2 blind check | root `lint` runs `--fix` | Advisory | won't fix: the brief's bar step 2 expects `modern lint` behaviour (ESLint `--fix`, tree clean after) |
 | PR #2 blind check | per-package `serve` uses POSIX env prefix | Advisory | won't fix: the bar's environment is macOS |
 | PR #2 pr-review | F7: `/mfe/<name>/` layout written in several places | Advisory | open |
-| PR #3 review | check-e2e-names accepts numbers outside 1-35 (36, 00) | Advisory | open, for U7 (owns checker tuning) |
-| PR #3 review | check-e2e-names prints a raw stack when a spec fails to compile | Advisory | open, for U7 |
-| PR #3 review | shell.spec `urlEndsWith` is a suffix match | Advisory | open, for U7 |
-| PR #3 review | test 07 MFE-fetch count may be racy | Advisory | open, for U7 if flaky |
+| PR #3 review | check-e2e-names accepts numbers outside 1-35 (36, 00) | Advisory | fixed in U7 (PR #10) |
+| PR #3 review | check-e2e-names prints a raw stack when a spec fails to compile | Advisory | fixed in U7 (PR #10), clean FAIL shown in the U7 report |
+| PR #3 review | shell.spec `urlEndsWith` is a suffix match | Advisory | fixed in U7 (PR #10), exact pathname |
+| PR #3 review | test 07 MFE-fetch count may be racy | Advisory | open (not flaky in any run so far) |
 | PR #3 review | `getByLabel('Password')` not exact | Advisory | open (only one Password field exists) |
 | PR #3 review | `/user/<id>` URL regex vs query/hash | Advisory | open |
 | PR #3 review | padded WAV chunk sizes stale | Advisory | open (only oversize files padded) |

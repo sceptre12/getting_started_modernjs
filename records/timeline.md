@@ -61,3 +61,13 @@
 | 2026-12-03T07:20Z | U7 verifier MERGE-READY: clean clone, steps 1-7 exit 0, 70/70 e2e, 6 standalone serves answer, 1-35 line-by-line OK (3 minor test gaps go to the backlog) |
 | 2026-12-03T07:20:31Z | PR #10 (U7) merged at 7d7c90c |
 | 2026-12-03T07:21Z | U8 (README, AB-REPORT, records) started |
+| 2026-12-03T07:23Z | U8 done at 4e8977e (README, AB-REPORT, records copied); PR #11 opened; doc-reviewer and fresh-reader checks started |
+| 2026-12-03T07:22:57Z | U8 gate PASS (164 unit tests) and commit 4e8977e |
+| 2026-12-03T07:25Z | U8 doc review: 0 Blocking, 0 Medium, 9 Advisory |
+| 2026-12-03T07:26Z | U8 fresh reader: steps 1-6 OK; blocked at step 8 (README gave no seeded post id); U8 resumed to fix (rework) |
+| 2026-12-03T07:29Z | U8 fixes at 60ff053 (seeded ids per MFE, PORT with serve:mfe, step headings, AB-REPORT advisories); fresh-reader re-run started |
+| 2026-12-03T07:33Z | Fresh-reader re-run READER-OK (posts, people, feed); 3 small README wording fixes sent to U8 |
+| 2026-12-03T07:34:41Z | PR #11 (U8) merged at 756573c |
+| 2026-12-03T07:35Z | Final clean-clone bar run on 756573c started (Haiku) |
+| 2026-12-03T07:37Z | Final clean-clone bar run on `ab/team-b` 756573c (Haiku): install, e2e:install, lint (tree clean), typecheck, build, test all exit 0; `pnpm serve` 200 on 42000 in ~1 s; `pnpm e2e` (no E2E_BASE_URL) 70 passed; check-e2e-names covers 1-35; 6 remoteEntry.js, none for the shell |
+| 2026-12-03T07:38Z | PR #12 (final records) opened; its merge commit is the declared final commit (time in the XDE-48 final comment) |
