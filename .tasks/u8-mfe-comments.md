@@ -7,7 +7,7 @@
 Build the comments MFE: the exposed comment section (reply box, oldest comment, More comments, delete) and its standalone demo page.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`
+- Relevant contracts: `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (comments row), 4.1
 - Dependencies: st1 and st2 landed: this MFE's skeleton and `@funglr/shared`. 
 - Sub-task: st7 (mfe-comments, ticket LOCAL-81); unit ticket LOCAL-81; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.
@@ -32,7 +32,7 @@ Build the comments MFE: the exposed comment section (reply box, oldest comment, 
 | `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98` | see section 2 | contracts/storage.md |
 | `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a` | see section 2 | contracts/events.md |
 | `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b` | see section 2 | contracts/a11y-names.md |
-| `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59` | see section 2 | contracts/mfe-interface.md |
+| `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68` | see section 2 | contracts/mfe-interface.md |
 
 ## 5. Inherited Module API
 From st1 u1: the standalone entry, index page and stub exposed modules of this MFE; from u3: `@funglr/shared` (repositories, events, `useLiveQuery`, validators, prop types, `remotes.d.ts`). This MFE consumes no other remote (MF-6) and has no route of its own; `./App` renders the standalone demo section.
