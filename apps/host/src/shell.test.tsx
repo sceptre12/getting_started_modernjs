@@ -4,9 +4,14 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement, useEffect } from 'react';
 import { useNavigate, useParams } from '@modern-js/runtime/router';
-import { createUser, getSession, setSession } from '@funglr/shared';
+import { createUser, getSession, getUser, setSession } from '@funglr/shared';
 import { ROUTE_TABLE } from './route-table';
 import { loginAsNewUser, renderAt } from './test-utils';
+
+vi.mock('@funglr/shared', async importOriginal => {
+  const actual = await importOriginal<typeof import('@funglr/shared')>();
+  return { ...actual, getUser: vi.fn(actual.getUser) };
+});
 
 vi.mock('./remote-loaders', async () => {
   const { createElement } = await import('react');
@@ -206,7 +211,7 @@ describe('Log Out (criterion 4)', () => {
 });
 
 describe('remote seams (RT-4, RT-6, MF-2)', () => {
-  it('a login through the auth remote ends on /user/<id> (RT-4)', async () => {
+  it('the auth remote stays mounted while the session is checked (RT-4)', async () => {
     const loaders = await import('./remote-loaders');
     const original = loaders.remoteLoaders.mfe_auth;
     const user = await createUser({
@@ -215,17 +220,35 @@ describe('remote seams (RT-4, RT-6, MF-2)', () => {
       email: 'bea@example.com',
       password: 'secret1',
     });
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    const lookup = await getUser(user.id);
+    vi.mocked(getUser).mockImplementationOnce(() => pending.then(() => lookup));
+    const counts = { mounts: 0, unmounts: 0 };
     function Login() {
       const navigate = useNavigate();
       useEffect(() => {
+        counts.mounts += 1;
         setSession(user.id);
-        navigate(`/user/${user.id}`);
+        pending.then(() => navigate(`/user/${user.id}`)).catch(() => undefined);
+        return () => {
+          counts.unmounts += 1;
+        };
       }, [navigate]);
       return createElement('p', null, 'remote mfe_auth');
     }
     loaders.remoteLoaders.mfe_auth = () => Promise.resolve({ default: Login });
     try {
       renderAt('/login');
+      await waitFor(() => expect(counts.mounts).toBe(1));
+      // status is "checking": getUser is still pending
+      await waitFor(() => expect(getSession()).not.toBeNull());
+      await new Promise(resolve => setTimeout(resolve, 50));
+      expect(counts).toEqual({ mounts: 1, unmounts: 0 });
+      expect(screen.getByText('remote mfe_auth')).toBeInTheDocument();
+      release();
       await waitFor(() => expect(where()).toBe(`/user/${user.id}`));
       expect(await screen.findByText('remote mfe_profile')).toBeInTheDocument();
     } finally {
