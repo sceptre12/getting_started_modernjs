@@ -11,9 +11,12 @@ export default function Page() {
         Paths: <Link to="/signup">/signup</Link>,{' '}
         <Link to="/login">/login</Link>
       </p>
-      <button type="button" onClick={async () => {
+      <button
+        type="button"
+        onClick={async () => {
           await seedDemoUser();
-        }}>
+        }}
+      >
         Start demo session
       </button>
     </main>
