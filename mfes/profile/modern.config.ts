@@ -45,6 +45,7 @@ export default defineConfig({
           shared: {
             react: { singleton: true },
             'react-dom': { singleton: true },
+            '@modern-js/runtime/router': { singleton: true },
           },
           dts: false,
         }),

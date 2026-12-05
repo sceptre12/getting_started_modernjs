@@ -30,6 +30,7 @@ async function main() {
   const env = { ...withoutBases(process.env), FUNGLR_BASE_URL: BASE_URL };
   if (!ensureBuild(env)) {
     printResult(1);
+    return;
   }
   const selection = changedSpecs(runGit);
   log(`e2e selection: ${selection.mode} ${selection.files.join(' ')}`.trim());

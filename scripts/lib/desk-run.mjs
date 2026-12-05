@@ -8,7 +8,6 @@ import { buildIsPresent, remotesMissingFromHost } from './build-facts.mjs';
 import { REPO_ROOT, resolveBases } from './stack-config.mjs';
 
 const READY_MS = 60000;
-const MAX_BUFFER = 64 * 1024 * 1024;
 const RUN_TIMEOUT_MS = 25 * 60 * 1000;
 
 export function log(message) {
@@ -65,34 +64,66 @@ function startServe(env) {
       child.once('exit', () => resolve());
       child.kill('SIGTERM');
     });
-  return { ready, stop };
+  const kill = () => {
+    if (child.exitCode === null) {
+      child.kill('SIGTERM');
+    }
+  };
+  return { ready, stop, kill };
+}
+
+// Runs the command asynchronously (a blocking spawnSync would starve the
+// signal handlers); resolves with its status and stdout. `track` receives the
+// child so a signal handler can kill it.
+function runCommand(command, args, env, track) {
+  return new Promise(resolve => {
+    const child = spawn(command, args, {
+      cwd: REPO_ROOT,
+      env,
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    track(child);
+    let stdout = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', chunk => {
+      stdout += chunk;
+    });
+    const timer = setTimeout(() => child.kill('SIGTERM'), RUN_TIMEOUT_MS);
+    child.once('error', error => {
+      clearTimeout(timer);
+      log(error.message);
+      resolve({ status: 1, stdout });
+    });
+    child.once('close', code => {
+      clearTimeout(timer);
+      resolve({ status: code ?? 1, stdout });
+    });
+  });
 }
 
 // Runs `command args` against a freshly served stack; returns its exit status.
 // The server this function started is always stopped before it returns.
 export async function withServe(env, command, args) {
   const serve = startServe(env);
+  let running = null;
+  // A signal during the run kills the server and the command synchronously
+  // and exits non-zero, so no server outlives a cancelled wrapper.
   const onSignal = () => {
-    serve.stop().then(() => {
-      process.exitCode = 1;
-    });
+    serve.kill();
+    running?.kill('SIGTERM');
+    process.exit(1);
   };
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
   try {
     await serve.ready;
-    const result = spawnSync(command, args, {
-      cwd: REPO_ROOT,
-      env,
-      stdio: ['ignore', 'pipe', 'inherit'],
-      encoding: 'utf8',
-      maxBuffer: MAX_BUFFER,
-      timeout: RUN_TIMEOUT_MS,
+    const result = await runCommand(command, args, env, child => {
+      running = child;
     });
     if (result.stdout) {
       log(result.stdout.trimEnd());
     }
-    return { status: result.status ?? 1, stdout: result.stdout ?? '' };
+    return result;
   } catch (error) {
     log(error.message);
     return { status: 1, stdout: '' };
