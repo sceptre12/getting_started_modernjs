@@ -1,5 +1,4 @@
-import { URL } from 'node:url';
-import { fileURLToPath } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
