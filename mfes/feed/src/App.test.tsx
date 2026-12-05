@@ -112,7 +112,9 @@ describe('feed App', () => {
     const actual = shownItems();
     expect(
       actual,
-      `tie order expected [${expected.join(', ')}] but got [${actual.join(', ')}]`,
+      `tie order expected [${expected.join(', ')}] but got [${actual.join(
+        ', ',
+      )}]`,
     ).toEqual(expected);
   });
 
