@@ -20,12 +20,18 @@ describe('session (ST-4, ST-9, ST-10)', () => {
   });
 
   it('returns null on malformed JSON or a non-string userId', () => {
-    ['{not json', '[]', 'null', '{"userId":5}', '{"userId":null}', '{}', '"x"'].forEach(
-      raw => {
-        localStorage.setItem(SESSION_KEY, raw);
-        expect(getSession()).toBeNull();
-      },
-    );
+    [
+      '{not json',
+      '[]',
+      'null',
+      '{"userId":5}',
+      '{"userId":null}',
+      '{}',
+      '"x"',
+    ].forEach(raw => {
+      localStorage.setItem(SESSION_KEY, raw);
+      expect(getSession()).toBeNull();
+    });
   });
 
   it('tells a subscriber Session | null on each change until it unsubscribes', () => {

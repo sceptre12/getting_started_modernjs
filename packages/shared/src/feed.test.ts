@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { makeTextPost, makeUser } from './test-helpers';
 import {
   getPost,
   listFeed,
@@ -6,7 +7,6 @@ import {
   setFollow,
   setReblog,
 } from './index';
-import { makeTextPost, makeUser } from './test-helpers';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -41,8 +41,10 @@ describe('listFeed and listProfileItems (ST-11, DM-13, DM-14)', () => {
     });
     // The credited author of a reblog stays the original author (DM-14).
     const credited = await getPost(strangerPost.id);
-    expect(credited && credited.authorId).toBe(stranger.id);
-    expect(feed.some(item => item.id === `post:${strangerPost.id}`)).toBe(false);
+    expect(credited?.authorId).toBe(stranger.id);
+    expect(feed.some(item => item.id === `post:${strangerPost.id}`)).toBe(
+      false,
+    );
   });
 
   it('shows a followee reblog in the feed and does not leak other users', async () => {
@@ -52,9 +54,16 @@ describe('listFeed and listProfileItems (ST-11, DM-13, DM-14)', () => {
     const post = await makeTextPost(author);
     await setFollow(me.id, friend.id, true);
     await setReblog(post.id, friend.id, true);
-    expect((await listFeed(me.id)).map(i => i.id)).toEqual([`reblog:${post.id}:${friend.id}`]);
+    expect((await listFeed(me.id)).map(i => i.id)).toEqual([
+      `reblog:${post.id}:${friend.id}`,
+    ]);
     expect(await listFeed(author.id)).toEqual([
-      { id: `post:${post.id}`, kind: 'post', postId: post.id, at: post.createdAt },
+      {
+        id: `post:${post.id}`,
+        kind: 'post',
+        postId: post.id,
+        at: post.createdAt,
+      },
     ]);
   });
 

@@ -12,7 +12,7 @@ export const STORES = [
   'reblogs',
   'follows',
 ] as const;
-export type StoreName = typeof STORES[number];
+export type StoreName = (typeof STORES)[number];
 
 export const INDEXES = {
   users: { email: 'email' },

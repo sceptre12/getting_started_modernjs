@@ -6,7 +6,9 @@ import type { Session } from './types';
 
 export function getSession(): Session | null {
   const raw = localStorage.getItem(SESSION_KEY);
-  if (raw === null) return null;
+  if (raw === null) {
+    return null;
+  }
   try {
     const parsed: unknown = JSON.parse(raw);
     if (

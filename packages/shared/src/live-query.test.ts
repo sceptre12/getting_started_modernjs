@@ -1,12 +1,12 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { listPosts, useLiveQuery } from './index';
 import { makeTextPost, makeUser } from './test-helpers';
+import { listPosts, useLiveQuery } from './index';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>(res => {
-    resolve = res;
+  const promise = new Promise<T>(_resolve => {
+    resolve = _resolve;
   });
   return { promise, resolve };
 }
@@ -19,7 +19,9 @@ describe('useLiveQuery (EV-4)', () => {
     await act(async () => {
       await makeTextPost(author);
     });
-    await waitFor(() => expect(result.current && result.current.length).toBe(1));
+    await waitFor(() =>
+      expect(result.current?.length).toBe(1),
+    );
   });
 
   it('applies only the latest result: a slow query followed by a fast one', async () => {

@@ -14,12 +14,21 @@ export async function setFollow(
     throw new ForbiddenActionError('A user cannot follow themselves');
   }
   await transact(['users', 'follows'], 'readwrite', async ctx => {
-    if (!(await ctx.get<User>('users', followerId))) throw new NotFoundError('User');
-    if (!(await ctx.get<User>('users', followeeId))) throw new NotFoundError('User');
+    if (!(await ctx.get<User>('users', followerId))) {
+      throw new NotFoundError('User');
+    }
+    if (!(await ctx.get<User>('users', followeeId))) {
+      throw new NotFoundError('User');
+    }
     const id = compositeId(followerId, followeeId);
     const existing = await ctx.get<Follow>('follows', id);
     if (on && !existing) {
-      await ctx.put('follows', { id, followerId, followeeId, createdAt: Date.now() });
+      await ctx.put('follows', {
+        id,
+        followerId,
+        followeeId,
+        createdAt: Date.now(),
+      });
     } else if (!on && existing) {
       await ctx.remove('follows', id);
     }

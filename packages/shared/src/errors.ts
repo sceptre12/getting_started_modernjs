@@ -1,7 +1,8 @@
 // Typed errors (contracts/storage.md ST-6, ST-13).
 
 export class DuplicateEmailError extends Error {
-  readonly code = 'duplicate-email' as const;
+  readonly code: 'duplicate-email' = 'duplicate-email';
+
   constructor() {
     super('That email is already in use');
     this.name = 'DuplicateEmailError';
@@ -10,7 +11,8 @@ export class DuplicateEmailError extends Error {
 }
 
 export class ForbiddenActionError extends Error {
-  readonly code = 'forbidden' as const;
+  readonly code: 'forbidden' = 'forbidden';
+
   constructor(message = 'This action is not allowed') {
     super(message);
     this.name = 'ForbiddenActionError';
@@ -20,7 +22,8 @@ export class ForbiddenActionError extends Error {
 
 // A row the write needs does not exist (for example a racing deletePost won).
 export class NotFoundError extends Error {
-  readonly code = 'not-found' as const;
+  readonly code: 'not-found' = 'not-found';
+
   constructor(what: string) {
     super(`${what} not found`);
     this.name = 'NotFoundError';
@@ -28,12 +31,4 @@ export class NotFoundError extends Error {
   }
 }
 
-// Input that fails the required-field, email or file rules (DM-4, DM-6, DM-7).
-export class ValidationError extends Error {
-  readonly code = 'invalid' as const;
-  constructor(message: string) {
-    super(message);
-    this.name = 'ValidationError';
-    Object.setPrototypeOf(this, ValidationError.prototype);
-  }
-}
+export { ValidationError } from './validation-error';

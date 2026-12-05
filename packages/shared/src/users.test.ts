@@ -30,19 +30,22 @@ describe('users (DM-3, DM-4, DM-5, ST-8)', () => {
 
   it('refuses a duplicate email, case-insensitively, through the email index', async () => {
     await createUser(input);
-    const error = await createUser({ ...input, email: 'ADA@example.com' }).catch(e => e);
+    const error = await createUser({
+      ...input,
+      email: 'ADA@example.com',
+    }).catch(e => e);
     expect(error).toBeInstanceOf(DuplicateEmailError);
     expect(error.code).toBe('duplicate-email');
     expect((await listUsers()).length).toBe(1);
   });
 
   it('refuses empty fields and a bad email', async () => {
-    await expect(createUser({ ...input, firstName: '  ' })).rejects.toBeInstanceOf(
-      ValidationError,
-    );
-    await expect(createUser({ ...input, email: 'nope' })).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    await expect(
+      createUser({ ...input, firstName: '  ' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      createUser({ ...input, email: 'nope' }),
+    ).rejects.toBeInstanceOf(ValidationError);
     await expect(createUser({ ...input, password: '' })).rejects.toBeInstanceOf(
       ValidationError,
     );

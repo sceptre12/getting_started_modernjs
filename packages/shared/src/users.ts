@@ -33,7 +33,9 @@ export async function createUser(input: NewUserInput): Promise<User> {
   return user;
 }
 
-export async function findUserByEmail(email: string): Promise<User | undefined> {
+export async function findUserByEmail(
+  email: string,
+): Promise<User | undefined> {
   const rows = await transact(['users'], 'readonly', ctx =>
     ctx.getAllByIndex<User>('users', 'email', email.trim().toLowerCase()),
   );

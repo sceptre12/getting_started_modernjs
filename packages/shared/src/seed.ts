@@ -16,11 +16,15 @@ export async function seedDemoUser(): Promise<Session> {
         password: DEMO_PASSWORD,
       });
     } catch (error) {
-      if (!(error instanceof DuplicateEmailError)) throw error;
+      if (!(error instanceof DuplicateEmailError)) {
+        throw error;
+      }
       user = await findUserByEmail(DEMO_EMAIL);
     }
   }
-  if (!user) throw new Error('Demo user could not be created');
+  if (!user) {
+    throw new Error('Demo user could not be created');
+  }
   setSession(user.id);
   return { userId: user.id };
 }
