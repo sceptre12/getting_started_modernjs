@@ -23,19 +23,35 @@ async function setRow(
   }
 }
 
-export async function setLike(postId: string, userId: string, on: boolean): Promise<void> {
+export async function setLike(
+  postId: string,
+  userId: string,
+  on: boolean,
+): Promise<void> {
   await transact(['users', 'posts', 'likes'], 'readwrite', async ctx => {
-    if (!(await ctx.get<User>('users', userId))) throw new NotFoundError('User');
-    if (!(await ctx.get<Post>('posts', postId))) throw new NotFoundError('Post');
+    if (!(await ctx.get<User>('users', userId))) {
+      throw new NotFoundError('User');
+    }
+    if (!(await ctx.get<Post>('posts', postId))) {
+      throw new NotFoundError('Post');
+    }
     await setRow(ctx, 'likes', postId, userId, on);
   });
 }
 
-export async function setReblog(postId: string, userId: string, on: boolean): Promise<void> {
+export async function setReblog(
+  postId: string,
+  userId: string,
+  on: boolean,
+): Promise<void> {
   await transact(['users', 'posts', 'reblogs'], 'readwrite', async ctx => {
-    if (!(await ctx.get<User>('users', userId))) throw new NotFoundError('User');
+    if (!(await ctx.get<User>('users', userId))) {
+      throw new NotFoundError('User');
+    }
     const post = await ctx.get<Post>('posts', postId);
-    if (!post) throw new NotFoundError('Post');
+    if (!post) {
+      throw new NotFoundError('Post');
+    }
     if (on && post.authorId === userId) {
       throw new ForbiddenActionError('A user cannot reblog their own post');
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createPost, listPosts } from './index';
 import { makeFile, makeUser } from './test-helpers';
+import { createPost, listPosts } from './index';
 
 // fake-indexeddb may not keep a jsdom Blob byte for byte (untested here); the
 // check is that 20 posts with a 1 MB file each store and read back in full.
@@ -20,9 +20,9 @@ describe('capacity (ST-3)', () => {
     const posts = await listPosts();
     expect(posts.length).toBe(20);
     posts.forEach(post => {
-      expect(post.file && post.file.size).toBe(size);
-      expect(post.file && post.file.mimeType).toBe('image/png');
-      expect(post.file && post.file.data).toBeDefined();
+      expect(post.file?.size).toBe(size);
+      expect(post.file?.mimeType).toBe('image/png');
+      expect(post.file?.data).toBeDefined();
     });
   }, 60000);
 });

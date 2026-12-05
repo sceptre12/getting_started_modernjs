@@ -3,7 +3,15 @@ import { transact } from './db';
 import { ForbiddenActionError, NotFoundError, ValidationError } from './errors';
 import { newId } from './ids';
 import { newestFirst } from './sort';
-import type { Comment, Like, NewPostInput, Post, PostFile, Reblog, User } from './types';
+import type {
+  Comment,
+  Like,
+  NewPostInput,
+  Post,
+  PostFile,
+  Reblog,
+  User,
+} from './types';
 import { validateFile } from './validators';
 
 function buildFile(file: File, kind: 'image' | 'audio'): PostFile {
@@ -22,7 +30,10 @@ function buildFile(file: File, kind: 'image' | 'audio'): PostFile {
 export async function createPost(input: NewPostInput): Promise<Post> {
   const title = input.title.trim();
   const subject = input.subject.trim();
-  const body = input.body !== undefined && input.body.trim() !== '' ? input.body : undefined;
+  const body =
+    input.body !== undefined && input.body.trim() !== ''
+      ? input.body
+      : undefined;
   if (!title || !subject) {
     throw new ValidationError('Title and subject are required');
   }
@@ -35,12 +46,18 @@ export async function createPost(input: NewPostInput): Promise<Post> {
     createdAt: Date.now(),
   };
   if (input.kind === 'text') {
-    if (body === undefined) throw new ValidationError('Body is required');
+    if (body === undefined) {
+      throw new ValidationError('Body is required');
+    }
     post.body = body;
   } else {
-    if (!input.file) throw new ValidationError('File is required');
+    if (!input.file) {
+      throw new ValidationError('File is required');
+    }
     post.file = buildFile(input.file, input.kind);
-    if (body !== undefined) post.body = body;
+    if (body !== undefined) {
+      post.body = body;
+    }
   }
   await transact(['users', 'posts'], 'readwrite', async ctx => {
     if (!(await ctx.get<User>('users', post.authorId))) {
@@ -56,25 +73,46 @@ export function getPost(id: string): Promise<Post | undefined> {
 }
 
 // One transaction removes the post and every comment, like and reblog of it.
-export async function deletePost(id: string, actingUserId: string): Promise<void> {
-  await transact(['posts', 'comments', 'likes', 'reblogs'], 'readwrite', async ctx => {
-    const post = await ctx.get<Post>('posts', id);
-    if (!post) throw new NotFoundError('Post');
-    if (post.authorId !== actingUserId) {
-      throw new ForbiddenActionError('Only the author may delete a post');
-    }
-    const comments = await ctx.getAllByIndex<Comment>('comments', 'postId', id);
-    const likes = await ctx.getAllByIndex<Like>('likes', 'postId', id);
-    const reblogs = await ctx.getAllByIndex<Reblog>('reblogs', 'postId', id);
-    for (const row of comments) await ctx.remove('comments', row.id);
-    for (const row of likes) await ctx.remove('likes', row.id);
-    for (const row of reblogs) await ctx.remove('reblogs', row.id);
-    await ctx.remove('posts', id);
-  });
+export async function deletePost(
+  id: string,
+  actingUserId: string,
+): Promise<void> {
+  await transact(
+    ['posts', 'comments', 'likes', 'reblogs'],
+    'readwrite',
+    async ctx => {
+      const post = await ctx.get<Post>('posts', id);
+      if (!post) {
+        throw new NotFoundError('Post');
+      }
+      if (post.authorId !== actingUserId) {
+        throw new ForbiddenActionError('Only the author may delete a post');
+      }
+      const comments = await ctx.getAllByIndex<Comment>(
+        'comments',
+        'postId',
+        id,
+      );
+      const likes = await ctx.getAllByIndex<Like>('likes', 'postId', id);
+      const reblogs = await ctx.getAllByIndex<Reblog>('reblogs', 'postId', id);
+      for (const row of comments) {
+        await ctx.remove('comments', row.id);
+      }
+      for (const row of likes) {
+        await ctx.remove('likes', row.id);
+      }
+      for (const row of reblogs) {
+        await ctx.remove('reblogs', row.id);
+      }
+      await ctx.remove('posts', id);
+    },
+  );
 }
 
 export async function listPosts(): Promise<Post[]> {
-  const rows = await transact(['posts'], 'readonly', ctx => ctx.getAll<Post>('posts'));
+  const rows = await transact(['posts'], 'readonly', ctx =>
+    ctx.getAll<Post>('posts'),
+  );
   return newestFirst(rows, post => post.createdAt);
 }
 

@@ -14,7 +14,13 @@ export {
 } from './session';
 export { seedDemoUser } from './seed';
 export { createUser, findUserByEmail, getUser, listUsers } from './users';
-export { createPost, getPost, deletePost, listPosts, listPostsByAuthor } from './posts';
+export {
+  createPost,
+  getPost,
+  deletePost,
+  listPosts,
+  listPostsByAuthor,
+} from './posts';
 export { addComment, listComments, deleteComment } from './comments';
 export {
   setLike,

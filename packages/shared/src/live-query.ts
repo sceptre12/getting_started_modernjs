@@ -23,7 +23,9 @@ export function useLiveQuery<T>(
       const mine = latest;
       queryRef.current().then(
         result => {
-          if (active && mine === latest) setValue(result);
+          if (active && mine === latest) {
+            setValue(result);
+          }
         },
         () => undefined,
       );

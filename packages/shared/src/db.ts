@@ -53,12 +53,20 @@ export function request<T>(source: IDBRequest<T>): Promise<T> {
 }
 
 export interface TxContext {
-  get<T>(store: StoreName, id: string): Promise<T | undefined>;
-  getAll<T>(store: StoreName): Promise<T[]>;
-  getAllByIndex<T>(store: StoreName, index: string, key: string): Promise<T[]>;
-  countByIndex(store: StoreName, index: string, key: string): Promise<number>;
-  put(store: StoreName, value: { id: string }): Promise<void>;
-  remove(store: StoreName, id: string): Promise<void>;
+  get: <T>(store: StoreName, id: string) => Promise<T | undefined>;
+  getAll: <T>(store: StoreName) => Promise<T[]>;
+  getAllByIndex: <T>(
+    store: StoreName,
+    index: string,
+    key: string,
+  ) => Promise<T[]>;
+  countByIndex: (
+    store: StoreName,
+    index: string,
+    key: string,
+  ) => Promise<number>;
+  put: <V extends { id: string }>(store: StoreName, value: V) => Promise<void>;
+  remove: (store: StoreName, id: string) => Promise<void>;
 }
 
 // Runs `work` inside one transaction over `stores`. Reads, checks and writes
@@ -82,7 +90,8 @@ export async function transact<T>(
   const ctx: TxContext = {
     get: <R>(store: StoreName, id: string) =>
       request<R | undefined>(tx.objectStore(store).get(id)),
-    getAll: <R>(store: StoreName) => request<R[]>(tx.objectStore(store).getAll()),
+    getAll: <R>(store: StoreName) =>
+      request<R[]>(tx.objectStore(store).getAll()),
     getAllByIndex: <R>(store: StoreName, index: string, key: string) =>
       request<R[]>(tx.objectStore(store).index(index).getAll(key)),
     countByIndex: (store: StoreName, index: string, key: string) =>

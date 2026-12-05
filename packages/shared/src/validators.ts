@@ -29,7 +29,9 @@ function resolveType(
     return accepted.indexOf(reported) === -1 ? null : reported;
   }
   const dot = file.name.lastIndexOf('.');
-  if (dot === -1) return null;
+  if (dot === -1) {
+    return null;
+  }
   const mapped = EXTENSION_TYPES[file.name.slice(dot + 1).toLowerCase()];
   return mapped && accepted.indexOf(mapped) !== -1 ? mapped : null;
 }
@@ -40,7 +42,11 @@ export function validateFile(
   kind: FileKind,
 ): FileValidation {
   const mimeType = resolveType(file, kind);
-  if (mimeType === null) return { ok: false, reason: 'bad-type' };
-  if (file.size > MAX_FILE_BYTES) return { ok: false, reason: 'too-large' };
+  if (mimeType === null) {
+    return { ok: false, reason: 'bad-type' };
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return { ok: false, reason: 'too-large' };
+  }
   return { ok: true, mimeType };
 }

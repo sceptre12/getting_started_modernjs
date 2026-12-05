@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { makeTextPost, makeUser } from './test-helpers';
 import {
   ForbiddenActionError,
   addComment,
@@ -16,7 +17,6 @@ import {
   subscribe,
 } from './index';
 import type { DataChangedDetail } from './index';
-import { makeTextPost, makeUser } from './test-helpers';
 
 describe('comments (DM-10)', () => {
   it('lets the comment author or the post author delete, nobody else', async () => {
@@ -69,15 +69,21 @@ describe('likes and reblogs (DM-8, DM-9)', () => {
     await setLike(post.id, a.id, false);
     expect(await getNotes(post.id)).toBe(2);
     expect((await listReblogs(post.id)).length).toBe(1);
-    expect((await listReblogsByUser(a.id)).map(r => r.id)).toEqual([`${post.id}:${a.id}`]);
-    expect((await listLikes(post.id)).map(l => l.id)).toEqual([`${post.id}:${b.id}`]);
+    expect((await listReblogsByUser(a.id)).map(r => r.id)).toEqual([
+      `${post.id}:${a.id}`,
+    ]);
+    expect((await listLikes(post.id)).map(l => l.id)).toEqual([
+      `${post.id}:${b.id}`,
+    ]);
   });
 });
 
 describe('follows (DM-12)', () => {
   it('forbids following yourself', async () => {
     const me = await makeUser();
-    await expect(setFollow(me.id, me.id, true)).rejects.toBeInstanceOf(ForbiddenActionError);
+    await expect(setFollow(me.id, me.id, true)).rejects.toBeInstanceOf(
+      ForbiddenActionError,
+    );
   });
 
   it('sets and clears idempotently and lists both directions', async () => {

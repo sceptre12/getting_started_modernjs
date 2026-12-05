@@ -28,7 +28,7 @@ export function subscribe(
   listener: (detail: DataChangedDetail) => void,
 ): () => void {
   const handler = (event: Event) => {
-    const detail = (event as CustomEvent<DataChangedDetail>).detail;
+    const { detail } = event as CustomEvent<DataChangedDetail>;
     if (detail && stores.indexOf(detail.store) !== -1) {
       listener(detail);
     }

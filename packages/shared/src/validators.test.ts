@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { isValidEmail, validateFile } from './index';
 
 const LIMIT = 1048576;
-const file = (name: string, size: number, type: string) => ({ name, size, type });
+const file = (name: string, size: number, type: string) => ({
+  name,
+  size,
+  type,
+});
 
 describe('isValidEmail (DM-4)', () => {
   it('accepts a normal address and refuses malformed ones', () => {
@@ -19,7 +23,9 @@ describe('validateFile (DM-6, ST-13)', () => {
       ok: true,
       mimeType: 'image/png',
     });
-    expect(validateFile(file('a.png', LIMIT + 1, 'image/png'), 'image')).toEqual({
+    expect(
+      validateFile(file('a.png', LIMIT + 1, 'image/png'), 'image'),
+    ).toEqual({
       ok: false,
       reason: 'too-large',
     });
@@ -27,10 +33,16 @@ describe('validateFile (DM-6, ST-13)', () => {
 
   it('accepts every listed type for its kind and refuses the other kind', () => {
     ['image/png', 'image/jpeg', 'image/gif'].forEach(type =>
-      expect(validateFile(file('x', 10, type), 'image')).toEqual({ ok: true, mimeType: type }),
+      expect(validateFile(file('x', 10, type), 'image')).toEqual({
+        ok: true,
+        mimeType: type,
+      }),
     );
     ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/ogg'].forEach(type =>
-      expect(validateFile(file('x', 10, type), 'audio')).toEqual({ ok: true, mimeType: type }),
+      expect(validateFile(file('x', 10, type), 'audio')).toEqual({
+        ok: true,
+        mimeType: type,
+      }),
     );
     expect(validateFile(file('x', 10, 'audio/mpeg'), 'image')).toEqual({
       ok: false,
@@ -70,7 +82,9 @@ describe('validateFile (DM-6, ST-13)', () => {
   });
 
   it('does not let the extension override a non-empty, unlisted type', () => {
-    expect(validateFile(file('song.ogg', 10, 'application/pdf'), 'audio')).toEqual({
+    expect(
+      validateFile(file('song.ogg', 10, 'application/pdf'), 'audio'),
+    ).toEqual({
       ok: false,
       reason: 'bad-type',
     });

@@ -10,7 +10,9 @@ export async function addComment(
   authorId: string,
   body: string,
 ): Promise<Comment> {
-  if (body.trim() === '') throw new ValidationError('Comment body is required');
+  if (body.trim() === '') {
+    throw new ValidationError('Comment body is required');
+  }
   const comment: Comment = {
     id: newId(),
     postId,
@@ -19,8 +21,12 @@ export async function addComment(
     createdAt: Date.now(),
   };
   await transact(['users', 'posts', 'comments'], 'readwrite', async ctx => {
-    if (!(await ctx.get<User>('users', authorId))) throw new NotFoundError('User');
-    if (!(await ctx.get<Post>('posts', postId))) throw new NotFoundError('Post');
+    if (!(await ctx.get<User>('users', authorId))) {
+      throw new NotFoundError('User');
+    }
+    if (!(await ctx.get<Post>('posts', postId))) {
+      throw new NotFoundError('Post');
+    }
     await ctx.put('comments', comment);
   });
   return comment;
@@ -33,15 +39,23 @@ export async function listComments(postId: string): Promise<Comment[]> {
   return oldestFirst(rows, comment => comment.createdAt);
 }
 
-export async function deleteComment(id: string, actingUserId: string): Promise<void> {
+export async function deleteComment(
+  id: string,
+  actingUserId: string,
+): Promise<void> {
   await transact(['posts', 'comments'], 'readwrite', async ctx => {
     const comment = await ctx.get<Comment>('comments', id);
-    if (!comment) throw new NotFoundError('Comment');
+    if (!comment) {
+      throw new NotFoundError('Comment');
+    }
     const post = await ctx.get<Post>('posts', comment.postId);
     const allowed =
-      comment.authorId === actingUserId || (post && post.authorId === actingUserId);
+      comment.authorId === actingUserId ||
+      (post && post.authorId === actingUserId);
     if (!allowed) {
-      throw new ForbiddenActionError('Only the comment or post author may delete it');
+      throw new ForbiddenActionError(
+        'Only the comment or post author may delete it',
+      );
     }
     await ctx.remove('comments', id);
   });

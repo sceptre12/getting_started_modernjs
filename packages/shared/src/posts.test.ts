@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { makeFile, makeTextPost, makeUser } from './test-helpers';
 import {
   ForbiddenActionError,
   ValidationError,
@@ -16,7 +17,6 @@ import {
   subscribe,
 } from './index';
 import type { DataChangedDetail } from './index';
-import { makeFile, makeTextPost, makeUser } from './test-helpers';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,21 +25,36 @@ describe('createPost (DM-6, DM-7)', () => {
     const author = await makeUser();
     const post = await makeTextPost(author);
     expect(await getPost(post.id)).toEqual(post);
-    const base = { authorId: author.id, kind: 'text' as const, title: 't', subject: 's' };
-    await expect(createPost({ ...base, body: '  ' })).rejects.toBeInstanceOf(ValidationError);
-    await expect(createPost({ ...base, title: ' ', body: 'b' })).rejects.toBeInstanceOf(
+    const base = {
+      authorId: author.id,
+      kind: 'text' as const,
+      title: 't',
+      subject: 's',
+    };
+    await expect(createPost({ ...base, body: '  ' })).rejects.toBeInstanceOf(
       ValidationError,
     );
+    await expect(
+      createPost({ ...base, title: ' ', body: 'b' }),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it('stores an image post with the listed mimeType and requires the file', async () => {
     const author = await makeUser();
-    const base = { authorId: author.id, kind: 'image' as const, title: 't', subject: 's' };
+    const base = {
+      authorId: author.id,
+      kind: 'image' as const,
+      title: 't',
+      subject: 's',
+    };
     await expect(createPost(base)).rejects.toBeInstanceOf(ValidationError);
-    const post = await createPost({ ...base, file: makeFile('a.png', 100, 'image/png') });
-    expect(post.file && post.file.mimeType).toBe('image/png');
-    expect(post.file && post.file.size).toBe(100);
-    expect(post.file && post.file.name).toBe('a.png');
+    const post = await createPost({
+      ...base,
+      file: makeFile('a.png', 100, 'image/png'),
+    });
+    expect(post.file?.mimeType).toBe('image/png');
+    expect(post.file?.size).toBe(100);
+    expect(post.file?.name).toBe('a.png');
     await expect(
       createPost({ ...base, file: makeFile('a.png', 1048577, 'image/png') }),
     ).rejects.toBeInstanceOf(ValidationError);
@@ -58,13 +73,19 @@ describe('createPost (DM-6, DM-7)', () => {
       subject: 's',
       file: makeFile('song.ogg', 50, ''),
     });
-    expect(post.file && post.file.mimeType).toBe('audio/ogg');
+    expect(post.file?.mimeType).toBe('audio/ogg');
     expect(post.body).toBeUndefined();
   });
 
   it('refuses a post for an unknown author', async () => {
     await expect(
-      createPost({ authorId: 'ghost', kind: 'text', title: 't', subject: 's', body: 'b' }),
+      createPost({
+        authorId: 'ghost',
+        kind: 'text',
+        title: 't',
+        subject: 's',
+        body: 'b',
+      }),
     ).rejects.toThrow('User not found');
   });
 });
@@ -80,7 +101,10 @@ describe('lists (DM-13)', () => {
     const c = await makeTextPost(author, 'c');
     const tied = [a.id, b.id].sort().reverse();
     expect((await listPosts()).map(p => p.id)).toEqual([c.id, ...tied]);
-    expect((await listPostsByAuthor(author.id)).map(p => p.id)).toEqual([c.id, ...tied]);
+    expect((await listPostsByAuthor(author.id)).map(p => p.id)).toEqual([
+      c.id,
+      ...tied,
+    ]);
   });
 
   it('orders comments oldest first and breaks ties by id ascending', async () => {
@@ -93,7 +117,10 @@ describe('lists (DM-13)', () => {
     const x = await addComment(post.id, author.id, 'x');
     const y = await addComment(post.id, author.id, 'y');
     const tied = [x.id, y.id].sort();
-    expect((await listComments(post.id)).map(c => c.id)).toEqual([...tied, late.id]);
+    expect((await listComments(post.id)).map(c => c.id)).toEqual([
+      ...tied,
+      late.id,
+    ]);
   });
 });
 
@@ -102,7 +129,9 @@ describe('deletePost (DM-11, ST-7, ST-8)', () => {
     const author = await makeUser();
     const other = await makeUser();
     const post = await makeTextPost(author);
-    await expect(deletePost(post.id, other.id)).rejects.toBeInstanceOf(ForbiddenActionError);
+    await expect(deletePost(post.id, other.id)).rejects.toBeInstanceOf(
+      ForbiddenActionError,
+    );
     expect(await getPost(post.id)).toBeDefined();
   });
 
@@ -136,14 +165,18 @@ describe('deletePost (DM-11, ST-7, ST-8)', () => {
     await addComment(post.id, other.id, 'c');
     await setLike(post.id, other.id, true);
     const seen: DataChangedDetail[] = [];
-    subscribe(['posts', 'comments', 'likes', 'reblogs', 'users'], d => seen.push(d));
+    subscribe(['posts', 'comments', 'likes', 'reblogs', 'users'], d =>
+      seen.push(d),
+    );
     await deletePost(post.id, author.id);
     expect(seen.map(d => `${d.store}:${d.op}`).sort()).toEqual([
       'comments:delete',
       'likes:delete',
       'posts:delete',
     ]);
-    seen.forEach(d => expect(Object.keys(d).sort()).toEqual(['id', 'op', 'store']));
+    seen.forEach(d =>
+      expect(Object.keys(d).sort()).toEqual(['id', 'op', 'store']),
+    );
   });
 
   it('leaves no orphan when a write races a delete', async () => {
@@ -157,7 +190,12 @@ describe('deletePost (DM-11, ST-7, ST-8)', () => {
         deletePost(post.id, author.id),
         addComment(post.id, other.id, 'c2'),
         setReblog(post.id, other.id, true),
-      ].map(p => p.then(() => 'ok', () => 'rejected'));
+      ].map(p =>
+        p.then(
+          () => 'ok',
+          () => 'rejected',
+        ),
+      );
       await Promise.all(writes);
       expect(await getPost(post.id)).toBeUndefined();
       expect(await listComments(post.id)).toEqual([]);

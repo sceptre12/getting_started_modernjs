@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEMO_PASSWORD } from './constants';
 import {
   DEMO_EMAIL,
   clearSession,
@@ -8,16 +9,15 @@ import {
   listUsers,
   seedDemoUser,
 } from './index';
-import { DEMO_PASSWORD } from './constants';
 
 describe('seedDemoUser (ST-12)', () => {
   it('creates the demo user, hashes per DM-5, sets the session and resolves with it', async () => {
     const session = await seedDemoUser();
     const user = await findUserByEmail(DEMO_EMAIL);
-    expect(user && user.firstName).toBe('Demo');
-    expect(user && user.lastName).toBe('User');
-    expect(user && user.passwordHash).toBe(await hashPassword(DEMO_PASSWORD));
-    expect(session).toEqual({ userId: user && user.id });
+    expect(user?.firstName).toBe('Demo');
+    expect(user?.lastName).toBe('User');
+    expect(user?.passwordHash).toBe(await hashPassword(DEMO_PASSWORD));
+    expect(session).toEqual({ userId: user?.id });
     expect(getSession()).toEqual(session);
   });
 
