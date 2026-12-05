@@ -7,7 +7,7 @@
 Implement the one shared package that defines the data contract in code: types, storage keys, events, IndexedDB repositories, session, live-query hook and validators. The package also owns the one implementation of `listFeed(userId)` and `listProfileItems(userId)` (ST-11), the session hook `useSession()` with `subscribeSession(listener)` (ST-10) and `seedDemoUser()` (ST-12); all lie inside the scope glob below.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`
+- Relevant contracts: `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (shared row), 4.2 D3, D4
 - Dependencies: st1 landed: workspace, manifests, vitest setup (`vitest.setup.ts`), `fake-indexeddb`.
 - Sub-task: st2 (shared-data-layer, ticket LOCAL-87); unit ticket LOCAL-87; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.
@@ -32,7 +32,7 @@ Implement the one shared package that defines the data contract in code: types, 
 | `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed` | DM-1..DM-14 entities and invariants | contracts/data-model.md |
 | `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98` | ST-1..ST-13 database, stores, session key, API table, session hook, lists, demo seed, return and error shapes | contracts/storage.md |
 | `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a` | EV-1..EV-5 | contracts/events.md |
-| `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59` | MF-3 prop types, MF-8 `remotes.d.ts` | contracts/mfe-interface.md |
+| `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68` | MF-3 prop types, MF-8 `remotes.d.ts` | contracts/mfe-interface.md |
 
 ## 5. Inherited Module API
 From u1: `packages/shared/package.json` (scripts `test`, `typecheck`), `tsconfig.json`, an empty `src/index.ts` and a stub `src/remotes.d.ts` (this unit owns both after u1), the root `vitest.setup.ts` (jsdom helpers, `fake-indexeddb/auto`, jest-dom, reset of the `funglr` database and `localStorage` between tests).

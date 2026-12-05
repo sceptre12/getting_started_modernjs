@@ -7,7 +7,7 @@
 Turn the single-package demo repo into the pnpm workspace with the host skeleton and six MFE skeletons: pins, manifests, shared configs, unit-test setup, root scripts block, demo removal, the federation wiring and the committed lockfile.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`, `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68`, `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (host and MFE rows), 4.1, 4.2 D1 and D2, 5 and 7
 - Dependencies: None before it in st1: it is the head of the chain and every later unit builds on its head. Needs the desk for the first INSTALL (non-frozen workspace add) and for later frozen restores. Blocks u2.
 - Sub-task: st1 (federation-foundation, ticket LOCAL-77); unit ticket LOCAL-77; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.
@@ -48,7 +48,7 @@ Turn the single-package demo repo into the pnpm workspace with the host skeleton
 | Contract | Field / Value | Authority |
 |---|---|---|
 | `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | TC-1 pins, TC-2 layout, TC-3 root scripts, TC-4 per-package scripts, TC-5 vitest setup and include globs, TC-7 dependencies, TC-9 no rule off, TC-10 remote settings, TC-11 serving layout | contracts/toolchain.md |
-| `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59` | MF-1 remote entry, MF-2, MF-3 props, MF-4 ESLint no-restricted-imports, MF-5 standalone and no-session behaviour, MF-6 consumption map, MF-8 remotes.d.ts stub | contracts/mfe-interface.md |
+| `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68` | MF-1 remote entry, MF-2, MF-3 props, MF-4 ESLint no-restricted-imports, MF-5 standalone and no-session behaviour, MF-6 consumption map, MF-8 remotes.d.ts stub | contracts/mfe-interface.md |
 | `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a` | PT-1 environment variables, PT-5 range | contracts/ports.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | RT-1 route-to-remote map used by the host stub route | contracts/routes.md |
 
