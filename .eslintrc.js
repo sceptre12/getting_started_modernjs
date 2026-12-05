@@ -29,6 +29,7 @@ module.exports = {
       './apps/*/tsconfig.json',
       './mfes/*/tsconfig.json',
       './packages/*/tsconfig.json',
+      './scripts/tsconfig.json',
     ],
   },
   overrides: [
