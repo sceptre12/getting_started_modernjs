@@ -159,7 +159,10 @@ describe('compose App', () => {
       expect(post.kind).toBe('image');
       expect(post.file?.size).toBe(ONE_MB);
       expect(post.file?.mimeType).toBe('image/png');
-      expect(post.file?.data).toBeInstanceOf(Blob);
+      // fake-indexeddb structured-clones the Blob into a plain object, so the
+      // read-back is only checked to be stored and not a data URL (ST-3).
+      expect(post.file?.data).toBeDefined();
+      expect(typeof post.file?.data).not.toBe('string');
     });
 
     it('refuses a file over the limit', async () => {
