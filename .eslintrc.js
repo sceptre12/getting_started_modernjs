@@ -22,6 +22,15 @@ const mfeImportRule = {
 module.exports = {
   root: true,
   extends: ['@modern-js'],
+  parserOptions: {
+    tsconfigRootDir: __dirname,
+    project: [
+      './tsconfig.json',
+      './apps/*/tsconfig.json',
+      './mfes/*/tsconfig.json',
+      './packages/*/tsconfig.json',
+    ],
+  },
   overrides: [
     {
       files: ['mfes/*/src/**/*.{ts,tsx}', 'apps/host/src/**/*.{ts,tsx}'],
