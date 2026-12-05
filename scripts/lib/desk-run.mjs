@@ -7,11 +7,30 @@ import path from 'node:path';
 import { buildIsPresent, remotesMissingFromHost } from './build-facts.mjs';
 import { REPO_ROOT, resolveBases } from './stack-config.mjs';
 
+// Named runs have no bare `pnpm` on PATH; corepack ships with node and runs the
+// version pinned in package.json `packageManager`.
+export const PNPM_VERSION = '9.15.9';
+
+// The [command, args] that runs `pnpm <args>` through corepack.
+export function pnpmCommand(args) {
+  return ['corepack', [`pnpm@${PNPM_VERSION}`, ...args]];
+}
+
 const READY_MS = 60000;
 const RUN_TIMEOUT_MS = 25 * 60 * 1000;
 
 export function log(message) {
   process.stderr.write(`${message}\n`);
+}
+
+// Runs `pnpm build` (through corepack); `run` is injectable for tests.
+export function runBuild(env, run = spawnSync) {
+  const [command, args] = pnpmCommand(['build']);
+  return run(command, args, {
+    cwd: REPO_ROOT,
+    env,
+    stdio: ['ignore', 2, 2],
+  });
 }
 
 // Builds when any dist is missing or the host bakes another port block
@@ -25,11 +44,7 @@ export function ensureBuild(env) {
     return true;
   }
   log('building (dist missing or built for another port block)');
-  const result = spawnSync('pnpm', ['build'], {
-    cwd: REPO_ROOT,
-    env,
-    stdio: ['ignore', 2, 2],
-  });
+  const result = runBuild(env);
   return result.status === 0;
 }
 

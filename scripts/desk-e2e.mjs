@@ -10,6 +10,7 @@ import { changedSpecs } from './lib/e2e-select.mjs';
 import {
   ensureBuild,
   log,
+  pnpmCommand,
   printResult,
   withServe,
   withoutBases,
@@ -34,11 +35,12 @@ async function main() {
   }
   const selection = changedSpecs(runGit);
   log(`e2e selection: ${selection.mode} ${selection.files.join(' ')}`.trim());
-  const result = await withServe(env, 'pnpm', [
+  const [command, args] = pnpmCommand([
     'e2e',
     '--reporter=line',
     ...selection.files,
   ]);
+  const result = await withServe(env, command, args);
   const failed = /(\d+) failed/.exec(result.stdout);
   printResult(result.status === 0 ? 0 : Number(failed?.[1] ?? 1));
 }
