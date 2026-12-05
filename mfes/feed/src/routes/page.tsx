@@ -1,16 +1,24 @@
-import App from '../App';
+import { seedDemoUser } from '@funglr/shared';
 
-// Standalone index page (contracts/mfe-interface.md MF-5). The click handler
-// is a no-op stub; the unit owning this MFE wires it to seedDemoUser().
+// Standalone index page (contracts/mfe-interface.md MF-5): links to the MFE
+// path and the dev-seed action that starts a demo session (ST-12).
 export default function Page() {
   return (
     <main>
       <h1>Feed MFE standalone</h1>
-      <p>Paths: /dashboard</p>
-      <button type="button" onClick={() => undefined}>
+      <ul>
+        <li>
+          <a href="/dashboard">/dashboard</a>
+        </li>
+      </ul>
+      <button
+        type="button"
+        onClick={() => {
+          seedDemoUser().catch(() => undefined);
+        }}
+      >
         Start demo session
       </button>
-      <App />
     </main>
   );
 }
