@@ -29,3 +29,8 @@ log/
 **/*/typings/auto-generated
 
 modern.config.local.*
+
+# playwright
+test-results/
+playwright-report/
+blob-report/

@@ -1,0 +1,54 @@
+import { appTools, defineConfig } from '@modern-js/app-tools';
+import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
+
+// Port bases (contracts/ports.md PT-1). Remote URLs and assetPrefix are
+// resolved at BUILD time from these (contracts/toolchain.md TC-11).
+const devBase = Number(process.env.FUNGLR_DEV_PORT_BASE) || 41080;
+const serveBase = Number(process.env.FUNGLR_SERVE_PORT_BASE) || 41090;
+const OFFSET = 5;
+
+const remoteUrl = (name: string, offset: number) =>
+  `${name}@http://localhost:${serveBase + offset}/static/remoteEntry.js`;
+
+// https://modernjs.dev/en/configure/app/usage
+export default defineConfig({
+  runtime: {
+    router: true,
+  },
+  dev: {
+    port: devBase + OFFSET,
+  },
+  server: {
+    port: serveBase + OFFSET,
+  },
+  output: {
+    assetPrefix: `http://localhost:${serveBase + OFFSET}/`,
+    disableTsChecker: true,
+  },
+  plugins: [
+    appTools({
+      bundler: 'experimental-rspack',
+    }),
+  ],
+  tools: {
+    rspack: (_config, { appendPlugins }) => {
+      appendPlugins([
+        new ModuleFederationPlugin({
+          name: 'mfe_profile',
+          filename: 'static/remoteEntry.js',
+          exposes: {
+            './App': './src/App.tsx',
+          },
+          remotes: {
+            mfe_post: remoteUrl('mfe_post', 3),
+          },
+          shared: {
+            react: { singleton: true },
+            'react-dom': { singleton: true },
+          },
+          dts: false,
+        }),
+      ]);
+    },
+  },
+});
