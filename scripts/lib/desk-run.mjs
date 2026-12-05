@@ -106,12 +106,12 @@ function runCommand(command, args, env, track) {
 export async function withServe(env, command, args) {
   const serve = startServe(env);
   let running = null;
-  // A signal during the run kills the server and the command synchronously
-  // and exits non-zero, so no server outlives a cancelled wrapper.
-  const onSignal = () => {
+  // A signal during the run kills the server and the command, then re-raises
+  // the signal so the wrapper ends by that signal; no server outlives it.
+  const onSignal = signal => {
     serve.kill();
     running?.kill('SIGTERM');
-    process.exit(1);
+    process.kill(process.pid, signal);
   };
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
