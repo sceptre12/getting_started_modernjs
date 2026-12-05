@@ -9,8 +9,12 @@ import { chromium } from '@playwright/test';
 import { remotePort, resolveBases } from './lib/stack-config.mjs';
 
 const bases = resolveBases();
-const baseUrl = process.env.FUNGLR_BASE_URL ?? `http://localhost:${bases.serve}`;
-const authEntry = `http://localhost:${remotePort(bases, 'auth')}/static/remoteEntry.js`;
+const baseUrl =
+  process.env.FUNGLR_BASE_URL ?? `http://localhost:${bases.serve}`;
+const authEntry = `http://localhost:${remotePort(
+  bases,
+  'auth',
+)}/static/remoteEntry.js`;
 const FAILURE_TEXT = 'This section failed to load';
 const WAIT_MS = 15000;
 
@@ -21,7 +25,9 @@ async function check(label, run) {
     process.stderr.write(`ok   ${label}\n`);
   } catch (error) {
     failures += 1;
-    process.stderr.write(`FAIL ${label}: ${String(error.message).split('\n')[0]}\n`);
+    process.stderr.write(
+      `FAIL ${label}: ${String(error.message).split('\n')[0]}\n`,
+    );
   }
 }
 
@@ -52,32 +58,58 @@ async function main() {
   const browser = await chromium.launch();
   try {
     for (const route of ['/', '/login']) {
-      await check(`${route} loads the host and fetches auth from its own port`, async () => {
-        const { context, page, seen } = await openPage(browser, { blockAuth: false });
+      await check(
+        `${route} loads the host and fetches auth from its own port`,
+        async () => {
+          const { context, page, seen } = await openPage(browser, {
+            blockAuth: false,
+          });
+          try {
+            const response = await page.goto(`${baseUrl}${route}`);
+            assert(response?.status() === 200, `status ${response?.status()}`);
+            await page.waitForLoadState('networkidle', { timeout: WAIT_MS });
+            assert(
+              seen.authEntryStatus === 200,
+              `auth remote entry status ${seen.authEntryStatus}`,
+            );
+            assert(
+              seen.pageErrors.length === 0,
+              `page error: ${seen.pageErrors[0]}`,
+            );
+            const failed = await page.getByText(FAILURE_TEXT).count();
+            assert(
+              failed === 0,
+              `"${FAILURE_TEXT}" is shown with every remote up`,
+            );
+          } finally {
+            await context.close();
+          }
+        },
+      );
+    }
+    await check(
+      'a stopped mfe_auth keeps /login in place: AN-5 text, nav, footer',
+      async () => {
+        const { context, page } = await openPage(browser, { blockAuth: true });
         try {
-          const response = await page.goto(`${baseUrl}${route}`);
-          assert(response?.status() === 200, `status ${response?.status()}`);
-          await page.waitForLoadState('networkidle', { timeout: WAIT_MS });
-          assert(seen.authEntryStatus === 200, `auth remote entry status ${seen.authEntryStatus}`);
-          assert(seen.pageErrors.length === 0, `page error: ${seen.pageErrors[0]}`);
-          const failed = await page.getByText(FAILURE_TEXT).count();
-          assert(failed === 0, `"${FAILURE_TEXT}" is shown with every remote up`);
+          await page.goto(`${baseUrl}/login`);
+          await page
+            .getByText(FAILURE_TEXT)
+            .first()
+            .waitFor({ timeout: WAIT_MS });
+          await page
+            .getByRole('navigation')
+            .first()
+            .waitFor({ timeout: WAIT_MS });
+          await page
+            .getByRole('contentinfo')
+            .first()
+            .waitFor({ timeout: WAIT_MS });
         } finally {
           await context.close();
         }
-      });
-    }
-    await check('a stopped mfe_auth keeps /login in place: AN-5 text, nav, footer', async () => {
-      const { context, page } = await openPage(browser, { blockAuth: true });
-      try {
-        await page.goto(`${baseUrl}/login`);
-        await page.getByText(FAILURE_TEXT).first().waitFor({ timeout: WAIT_MS });
-        await page.getByRole('navigation').first().waitFor({ timeout: WAIT_MS });
-        await page.getByRole('contentinfo').first().waitFor({ timeout: WAIT_MS });
-      } finally {
-        await context.close();
-      }
-    });
+      },
+    );
   } finally {
     await browser.close();
   }
@@ -90,5 +122,5 @@ main()
   })
   .finally(() => {
     process.stdout.write(failures === 0 ? 'PASS\n' : `FAIL ${failures}\n`);
-    process.exit(failures === 0 ? 0 : 1);
+    process.exitCode = failures === 0 ? 0 : 1;
   });

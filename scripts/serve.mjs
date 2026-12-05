@@ -14,7 +14,7 @@ async function main() {
   process.stdout.write(`SERVE READY ${stack.url('host')}\n`);
   const shutdown = async () => {
     await stack.stop();
-    process.exit(0);
+    process.exitCode = 0;
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
@@ -22,5 +22,5 @@ async function main() {
 
 main().catch(error => {
   process.stderr.write(`serve failed: ${error.message}\n`);
-  process.exit(1);
+  process.exitCode = 1;
 });

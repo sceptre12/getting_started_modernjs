@@ -13,16 +13,26 @@ function step(label, command, args) {
   });
   if (result.status !== 0) {
     process.stderr.write(`check:build: FAILED at ${label}\n`);
-    process.exit(result.status ?? 1);
+    return result.status ?? 1;
   }
+  return 0;
 }
 
-step('build-output, serve, count-mfes and desk-e2e selection tests', 'pnpm', [
-  'exec',
-  'vitest',
-  'run',
-  '--config',
-  'scripts/vitest.config.ts',
-]);
-step('standalone check of auth', 'node', ['scripts/standalone-check.mjs', 'auth']);
-process.stderr.write('check:build: ok\n');
+const steps = [
+  [
+    'build-output, serve, count-mfes and desk-e2e selection tests',
+    'pnpm',
+    ['exec', 'vitest', 'run', '--config', 'scripts/vitest.config.ts'],
+  ],
+  ['standalone check of auth', 'node', ['scripts/standalone-check.mjs', 'auth']],
+];
+for (const [label, command, args] of steps) {
+  const code = step(label, command, args);
+  if (code !== 0) {
+    process.exitCode = code;
+    break;
+  }
+}
+if (!process.exitCode) {
+  process.stderr.write('check:build: ok\n');
+}

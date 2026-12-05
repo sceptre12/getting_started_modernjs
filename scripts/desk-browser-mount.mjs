@@ -31,7 +31,9 @@ async function main() {
       failures += 1;
       continue;
     }
-    const result = await withServe(env, 'node', ['scripts/browser-mount-check.mjs']);
+    const result = await withServe(env, 'node', [
+      'scripts/browser-mount-check.mjs',
+    ]);
     if (result.status !== 0) {
       failures += failuresFrom(result.stdout);
     }

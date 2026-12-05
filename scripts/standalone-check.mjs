@@ -14,12 +14,14 @@ import {
   resolveBases,
 } from './lib/stack-config.mjs';
 
+const HTTP_OK = 200;
+
 function finish(failures, reason) {
   if (reason) {
     process.stderr.write(`${reason}\n`);
   }
   process.stdout.write(failures === 0 ? 'PASS\n' : `FAIL ${failures}\n`);
-  process.exit(failures === 0 ? 0 : 1);
+  process.exitCode = failures === 0 ? 0 : 1;
 }
 
 function buildMissing(names) {
@@ -51,28 +53,34 @@ async function get(url) {
 async function main() {
   const mfe = process.argv[2];
   if (!REMOTES.some(item => item.name === mfe)) {
-    finish(1, `usage: standalone-check.mjs <${REMOTES.map(i => i.name).join('|')}>`);
+    return finish(
+      1,
+      `usage: standalone-check.mjs <${REMOTES.map(i => i.name).join('|')}>`,
+    );
   }
   if (!process.env.FUNGLR_SERVE_PORT_BASE) {
-    finish(1, 'FUNGLR_SERVE_PORT_BASE is unset: refusing to run (use a lane base)');
+    return finish(
+      1,
+      'FUNGLR_SERVE_PORT_BASE is unset: refusing to run (use a lane base)',
+    );
   }
   const names = [mfe, ...CLOSURE[mfe]];
   const buildError = buildMissing(names);
   if (buildError) {
-    finish(1, buildError);
+    return finish(1, buildError);
   }
   const stack = await startStack({ bases: resolveBases(), names });
   let failures = 0;
   try {
     const status = await get(`${stack.url(mfe)}/`);
-    if (status !== 200) {
+    if (status !== HTTP_OK) {
       failures += 1;
       process.stderr.write(`GET ${stack.url(mfe)}/ -> ${status}\n`);
     }
     for (const sibling of CLOSURE[mfe]) {
       const entry = `${stack.url(sibling)}/static/remoteEntry.js`;
       const siblingStatus = await get(entry);
-      if (siblingStatus !== 200) {
+      if (siblingStatus !== HTTP_OK) {
         failures += 1;
         process.stderr.write(`GET ${entry} -> ${siblingStatus}\n`);
       }
@@ -80,7 +88,7 @@ async function main() {
   } finally {
     await stack.stop();
   }
-  finish(failures);
+  return finish(failures);
 }
 
 main().catch(error => finish(1, `standalone-check failed: ${error.message}`));

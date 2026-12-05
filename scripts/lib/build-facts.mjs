@@ -46,7 +46,10 @@ export function remotesMissingFromHost(root, bases) {
   return REMOTES.filter(
     item =>
       !text.includes(
-        `http://localhost:${remotePort(bases, item.name)}/static/remoteEntry.js`,
+        `http://localhost:${remotePort(
+          bases,
+          item.name,
+        )}/static/remoteEntry.js`,
       ),
   ).map(item => item.name);
 }

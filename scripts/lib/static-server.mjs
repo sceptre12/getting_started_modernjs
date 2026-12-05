@@ -4,6 +4,14 @@
 import { createReadStream, statSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { URL } from 'node:url';
+
+const HTTP_OK = 200;
+const HTTP_NO_CONTENT = 204;
+const HTTP_BAD_REQUEST = 400;
+const HTTP_FORBIDDEN = 403;
+const HTTP_NOT_FOUND = 404;
+const HTTP_METHOD_NOT_ALLOWED = 405;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -46,37 +54,45 @@ export function createHandler({ root, indexPath }) {
   return (req, res) => {
     const method = req.method ?? 'GET';
     if (method === 'OPTIONS') {
-      send(res, 204, cors, null, method);
+      send(res, HTTP_NO_CONTENT, cors, null, method);
       return;
     }
     if (method !== 'GET' && method !== 'HEAD') {
-      send(res, 405, cors, null, method);
+      send(res, HTTP_METHOD_NOT_ALLOWED, cors, null, method);
       return;
     }
     let pathname;
     try {
-      pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+      pathname = decodeURIComponent(
+        new URL(req.url ?? '/', 'http://x').pathname,
+      );
     } catch {
-      send(res, 400, cors, null, method);
+      send(res, HTTP_BAD_REQUEST, cors, null, method);
       return;
     }
     const target = path.join(root, path.normalize(pathname));
     if (target !== root && !target.startsWith(root + path.sep)) {
-      send(res, 403, cors, null, method);
+      send(res, HTTP_FORBIDDEN, cors, null, method);
       return;
     }
     const file = fileIfExists(target);
     if (file) {
       const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
-      send(res, 200, { ...cors, 'Content-Type': type }, file, method);
+      send(res, HTTP_OK, { ...cors, 'Content-Type': type }, file, method);
       return;
     }
     // A missing build asset is a real 404; every other path is a deep link.
     if (pathname.startsWith('/static/') || !indexPath) {
-      send(res, 404, cors, null, method);
+      send(res, HTTP_NOT_FOUND, cors, null, method);
       return;
     }
-    send(res, 200, { ...cors, 'Content-Type': TYPES['.html'] }, indexPath, method);
+    send(
+      res,
+      HTTP_OK,
+      { ...cors, 'Content-Type': TYPES['.html'] },
+      indexPath,
+      method,
+    );
   };
 }
 

@@ -13,11 +13,17 @@ import {
 
 export const ALL_NAMES = ['host', ...REMOTES.map(item => item.name)];
 
-export async function startStack({ root = REPO_ROOT, bases, names = ALL_NAMES }) {
+export async function startStack({
+  root = REPO_ROOT,
+  bases,
+  names = ALL_NAMES,
+}) {
   for (const name of names) {
     const dist = distDir(root, name);
     if (!existsSync(dist)) {
-      throw new Error(`dist missing for ${name}: ${dist} (run pnpm build first)`);
+      throw new Error(
+        `dist missing for ${name}: ${dist} (run pnpm build first)`,
+      );
     }
   }
   const started = new Map();

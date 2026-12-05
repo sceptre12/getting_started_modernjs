@@ -8,6 +8,8 @@ import { buildIsPresent, remotesMissingFromHost } from './build-facts.mjs';
 import { REPO_ROOT, resolveBases } from './stack-config.mjs';
 
 const READY_MS = 60000;
+const MAX_BUFFER = 64 * 1024 * 1024;
+const RUN_TIMEOUT_MS = 25 * 60 * 1000;
 
 export function log(message) {
   process.stderr.write(`${message}\n`);
@@ -17,7 +19,10 @@ export function log(message) {
 // (TC-11: URLs are fixed at build time). Returns true on success.
 export function ensureBuild(env) {
   const bases = resolveBases(env);
-  if (buildIsPresent(REPO_ROOT) && remotesMissingFromHost(REPO_ROOT, bases).length === 0) {
+  if (
+    buildIsPresent(REPO_ROOT) &&
+    remotesMissingFromHost(REPO_ROOT, bases).length === 0
+  ) {
     return true;
   }
   log('building (dist missing or built for another port block)');
@@ -36,7 +41,10 @@ function startServe(env) {
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const ready = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('serve not ready in time')), READY_MS);
+    const timer = setTimeout(
+      () => reject(new Error('serve not ready in time')),
+      READY_MS,
+    );
     child.stdout.on('data', chunk => {
       if (String(chunk).includes('SERVE READY')) {
         clearTimeout(timer);
@@ -65,7 +73,9 @@ function startServe(env) {
 export async function withServe(env, command, args) {
   const serve = startServe(env);
   const onSignal = () => {
-    serve.stop().then(() => process.exit(1));
+    serve.stop().then(() => {
+      process.exitCode = 1;
+    });
   };
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
@@ -76,8 +86,8 @@ export async function withServe(env, command, args) {
       env,
       stdio: ['ignore', 'pipe', 'inherit'],
       encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      timeout: 25 * 60 * 1000,
+      maxBuffer: MAX_BUFFER,
+      timeout: RUN_TIMEOUT_MS,
     });
     if (result.stdout) {
       log(result.stdout.trimEnd());
@@ -95,7 +105,7 @@ export async function withServe(env, command, args) {
 
 export function printResult(failures) {
   process.stdout.write(failures === 0 ? 'PASS\n' : `FAIL ${failures}\n`);
-  process.exit(failures === 0 ? 0 : 1);
+  process.exitCode = failures === 0 ? 0 : 1;
 }
 
 // The failure count a child printed on its last `FAIL <n>` line, else 1.
