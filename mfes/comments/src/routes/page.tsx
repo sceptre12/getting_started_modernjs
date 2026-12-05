@@ -1,13 +1,20 @@
+import { seedDemoUser } from '@funglr/shared';
+
 import App from '../App';
 
-// Standalone index page (contracts/mfe-interface.md MF-5). The click handler
-// is a no-op stub; the unit owning this MFE wires it to seedDemoUser().
+// Standalone index page (contracts/mfe-interface.md MF-5): the demo-session
+// button calls seedDemoUser() (storage.md ST-12).
 export default function Page() {
   return (
     <main>
       <h1>Comments MFE standalone</h1>
       <p>Standalone demo post with its comment section</p>
-      <button type="button" onClick={() => undefined}>
+      <button
+        type="button"
+        onClick={() => {
+          seedDemoUser().catch(() => undefined);
+        }}
+      >
         Start demo session
       </button>
       <App />
