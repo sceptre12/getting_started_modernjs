@@ -7,7 +7,7 @@
 Write the README that takes a new reader from a clean clone to every step of the bar, replacing the base README.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 9 and 4.2 D6
 - Dependencies: None (independent sub-task st14). Cites the scripts of st1 by their contract names.
 - Sub-task: st14 (readme-docs, ticket LOCAL-86); unit ticket LOCAL-86; budget 20 min (profile `durations.unit_median_min`); review rung 1; e2e none.
@@ -28,9 +28,9 @@ Write the README that takes a new reader from a clean clone to every step of the
 ## 4. Contracts
 | Contract | Field / Value | Authority |
 |---|---|---|
-| `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | TC-1 install forms, TC-3 and TC-4 scripts | contracts/toolchain.md |
+| `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | TC-1 install forms, TC-3 and TC-4 scripts | contracts/toolchain.md |
 | `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | fixed ports 41080-41096, PT-1 | contracts/ports.md |
-| `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633` | MF-5 standalone runs and sibling needs | contracts/mfe-interface.md |
+| `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59` | MF-5 standalone runs and sibling needs | contracts/mfe-interface.md |
 
 ## 5. Inherited Module API
 No code is imported. The README cites the root scripts (`lint`, `typecheck`, `build`, `test`, `serve`, `e2e`) and the per-MFE scripts of TC-4.
@@ -49,7 +49,7 @@ No code is imported. The README cites the root scripts (`lint`, `typecheck`, `bu
 | MFE serve ports | 41091 auth, 41092 compose, 41093 post, 41094 comments, 41095 profile, 41096 feed | other ports | contracts/ports.md |
 
 ## 8. Acceptance Criteria
-- [ ] Sections for prerequisites (Node 24.18.0, corepack pnpm 9.15.9), install, lint, typecheck, build, test, serve with the URL and port 41090, e2e, and the six standalone MFE runs with their ports and the sibling-remote needs of the feed, profile and post MFEs.
+- [ ] Sections for prerequisites (Node 24.18.0, corepack pnpm 9.15.9), install, lint, typecheck, build, test, serve with the URL and port 41090, e2e, and the six standalone MFE runs with their ports and the sibling-remote needs of the feed, profile and post MFEs as the transitive closure of MF-6 (feed needs compose, post and comments served; profile needs post and comments; post needs comments).
 - [ ] Every command appears in contracts/toolchain.md or contracts/ports.md; the base README content is replaced.
 
 ## 9. Verification Commands

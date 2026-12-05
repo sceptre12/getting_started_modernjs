@@ -7,7 +7,7 @@
 Write the Playwright specs for brief items 30-35 (profile, people, follow, feed, post detail, reactivity).
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/data-model.md@9f1f7bd0a93d510a192c69e36cf67802f301a621`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (e2e row), 8
 - Dependencies: st3-st10 landed (host, six MFEs, e2e helpers). Blocked on OD-1 until the conductor's profile refresh (plan P10 step C3) has landed and the Scenario 4 proof has passed once.
 - Sub-task: st13 (e2e-social-feed, ticket LOCAL-76); unit ticket LOCAL-76; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e new.
@@ -29,7 +29,7 @@ Write the Playwright specs for brief items 30-35 (profile, people, follow, feed,
 ## 4. Contracts
 | Contract | Field / Value | Authority |
 |---|---|---|
-| `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | selectors, routes, titles | contracts/toolchain.md |
+| `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | selectors, routes, titles | contracts/toolchain.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | selectors, routes, titles | contracts/routes.md |
 | `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b` | selectors, routes, titles | contracts/a11y-names.md |
 | `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | PT-4 base URL | contracts/ports.md |
@@ -84,5 +84,8 @@ On any of these, write `.decisions/u14.md` (template: `skills/delivery-run/refer
 - anything that needs a file outside section 3
 
 Reminder (owner, verbatim): "Additionally ensure the ticket also has reminders to everyone to not increase scope and to focus on their assigned goals". Stay inside section 3; anything else is proposed to the lead as a question, never done.
+
+Carried review rows (plan review r1, pointer only):
+- PLAN-R1-8 | Medium | the guard CLI (u11) is part of this unit's verifier: run the guard on `e2e/social-feed.spec.ts` with `check-titles.mjs` in the verifier and the Done condition, not only in the acceptance text | carried u14, pointer only; verifier text unchanged here, the owning row is in u11 section 12 | /Users/xavier/delivery/run-1-20261205/review/plan/doc-reviewer-plan-r1-20261205.md
 
 blocked on OD-1: the whole unit starts only after the conductor's profile refresh (plan P10 step C3) and the Scenario 4 proof; the hold lifts when the refresh has landed (OD-1 option (a)).

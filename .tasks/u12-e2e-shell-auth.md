@@ -7,7 +7,7 @@
 Write the Playwright specs for brief items 1-14 (shell, nav, guard, auth) against the served production build.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (e2e row), 8
 - Dependencies: st3-st10 landed (host, six MFEs, e2e helpers). Blocked on OD-1 until the conductor's profile refresh (plan P10 step C3) has landed and the Scenario 4 proof has passed once.
 - Sub-task: st11 (e2e-shell-auth, ticket LOCAL-75); unit ticket LOCAL-75; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e new.
@@ -29,10 +29,12 @@ Write the Playwright specs for brief items 1-14 (shell, nav, guard, auth) agains
 ## 4. Contracts
 | Contract | Field / Value | Authority |
 |---|---|---|
-| `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | selectors, routes, titles | contracts/toolchain.md |
+| `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | selectors, routes, titles | contracts/toolchain.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | selectors, routes, titles | contracts/routes.md |
 | `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b` | selectors, routes, titles | contracts/a11y-names.md |
 | `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | PT-4 base URL | contracts/ports.md |
+| `contracts/data-model.md@bbee7432db0cf660267a6cc4c6351837864f7fed` | DM-5 `passwordHash` of the stored user record (item 14) | contracts/data-model.md |
+| `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98` | ST-1, ST-2 database `funglr`, store `users` read through the page's IndexedDB (item 14) | contracts/storage.md |
 
 ## 5. Inherited Module API
 From u11: the helpers of `e2e/support/`, `check-titles.mjs`, the guard and the fixture files; from st1 u2: `scripts/desk-e2e.mjs` (the desk runs only specs changed against the merge base). Run against the served production build at `FUNGLR_BASE_URL`.
@@ -87,5 +89,6 @@ Reminder (owner, verbatim): "Additionally ensure the ticket also has reminders t
 
 Carried review rows (stage 2 `review-architecture.md`, carried Mediums; owner R236):
 - R1-11 | Medium | every test asserts the observable outcome of its row (selector, text, `aria-pressed` or URL) and the reviewer checks each against the contracts; the same requirement binds u13 and u14 (finding id carried here only) | carried u12 | /Users/xavier/delivery/run-1-20261205/review/architecture/fix-architecture-r1-20261205.md
+- PLAN-R1-8 | Medium | the guard CLI (u11) is part of this unit's verifier: run the guard on `e2e/shell-auth.spec.ts` (with `check-titles.mjs`) in the verifier and the Done condition, not only in the acceptance text | carried u12, pointer only; verifier text unchanged here, the owning row is in u11 section 12 | /Users/xavier/delivery/run-1-20261205/review/plan/doc-reviewer-plan-r1-20261205.md
 
 blocked on OD-1: the whole unit starts only after the conductor's profile refresh (plan P10 step C3) and the Scenario 4 proof; the hold lifts when the refresh has landed (OD-1 option (a)).

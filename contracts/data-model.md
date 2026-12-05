@@ -19,7 +19,7 @@ Source: brief §3 "Entities" line and items 8-14, 19-22, 26, 28-31, 33; brief §
 | Reblog | id; postId; userId; createdAt | id = `<postId>:<userId>` |
 | Follow | id; followerId; followeeId; createdAt | id = `<followerId>:<followeeId>` |
 | Session | userId: string | not an IndexedDB entity; see `storage.md` |
-| FeedItem | { kind: 'post', postId, at } or { kind: 'reblog', postId, rebloggerId, at } | a list row; `at` = the post's or the reblog's `createdAt` |
+| FeedItem | { id, kind: 'post', postId, at } or { id, kind: 'reblog', postId, rebloggerId, at } | a list row; `at` = the post's or the reblog's `createdAt`; `id` = `post:<postId>` for a post row and `reblog:<postId>:<rebloggerId>` for a reblog row (decision: a derived id is the simplest tie key because DM-13 already breaks ties by `id`; it is unique per row and identical in feed and profile lists) |
 
 ## Rules
 
@@ -35,5 +35,5 @@ Source: brief §3 "Entities" line and items 8-14, 19-22, 26, 28-31, 33; brief §
 - DM-10 A comment may be deleted by its author or by the author of its post (brief §3.26, DEFAULT).
 - DM-11 Only the post's author may delete a post; deleting removes the post and every Comment, Like and Reblog of it in one transaction (brief §3.22).
 - DM-12 A user cannot follow themselves (brief §3.31); follow and unfollow are idempotent set and clear of one Follow row.
-- DM-13 List order: posts and FeedItems newest first by `at`, ties broken by `id` descending as a string compare; comments oldest first by `createdAt`, ties by `id` ascending (brief §3.25, §3.30, §3.33).
-- DM-14 The feed of user U is: FeedItems for U's own posts, U's own reblogs, and the posts and reblogs of every user U follows (brief §3.33); the profile list of user V is V's own posts and V's reblogs (brief §3.30). A reblog FeedItem keeps the original author as the post's credited author (brief §3.28).
+- DM-13 List order: posts and FeedItems newest first by `at`, ties broken by `id` descending as a string compare (for a FeedItem the `id` of the table above); comments oldest first by `createdAt`, ties by `id` ascending (brief §3.25, §3.30, §3.33).
+- DM-14 The feed of user U is: FeedItems for U's own posts, U's own reblogs, and the posts and reblogs of every user U follows (brief §3.33); the profile list of user V is V's own posts and V's reblogs (brief §3.30). A reblog FeedItem keeps the original author as the post's credited author (brief §3.28). Both lists are built only by `listFeed(userId)` and `listProfileItems(userId)` of `storage.md` (one implementation, owned by u3); no MFE merges or sorts posts and reblogs itself.

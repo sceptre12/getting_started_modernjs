@@ -7,7 +7,7 @@
 Provide the Playwright configuration, the shared helpers, the generated fixture files, the title checker and the spec guard so the three spec sub-tasks need no shared file.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (e2e row), 4.2 D4
 - Dependencies: st1 landed: Playwright dependency, `e2e/tsconfig.json`, root `e2e` script.
 - Sub-task: st10 (e2e-harness, ticket LOCAL-73); unit ticket LOCAL-73; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e new.
@@ -30,7 +30,7 @@ Provide the Playwright configuration, the shared helpers, the generated fixture 
 ## 4. Contracts
 | Contract | Field / Value | Authority |
 |---|---|---|
-| `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | TC-6 e2e conventions | contracts/toolchain.md |
+| `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | TC-6 e2e conventions | contracts/toolchain.md |
 | `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | PT-4 `FUNGLR_BASE_URL` default `http://localhost:41090` | contracts/ports.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | paths used by the helpers | contracts/routes.md |
 | `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b` | role and name selectors | contracts/a11y-names.md |
