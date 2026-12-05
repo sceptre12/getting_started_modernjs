@@ -1,4 +1,11 @@
-import { findUserByEmail, getSession, listUsers } from '@funglr/shared';
+import {
+  DATA_CHANGED_EVENT,
+  SESSION_CHANGED_EVENT,
+  SESSION_KEY,
+  findUserByEmail,
+  getSession,
+  listUsers,
+} from '@funglr/shared';
 import {
   MemoryRouter,
   Route,
@@ -7,7 +14,7 @@ import {
 } from '@modern-js/runtime/router';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import App from './App';
 
@@ -21,10 +28,51 @@ function renderAt(path: string) {
       <Routes>
         <Route path="/signup" element={<App />} />
         <Route path="/login" element={<App />} />
-        <Route path="/user/:id" element={<Where />} />
+        <Route path="/user/:userId" element={<Where />} />
       </Routes>
     </MemoryRouter>,
   );
+}
+
+interface SeenEvent {
+  type: string;
+  detail: unknown;
+}
+
+const stopCapture: (() => void)[] = [];
+
+afterEach(() => {
+  stopCapture.splice(0).forEach(stop => stop());
+});
+
+// Records every funglr event (contracts/events.md EV-1) dispatched on window.
+function captureEvents(): SeenEvent[] {
+  const seen: SeenEvent[] = [];
+  const handler = (event: Event) => {
+    seen.push({
+      type: event.type,
+      detail: (event as CustomEvent<unknown>).detail,
+    });
+  };
+  [DATA_CHANGED_EVENT, SESSION_CHANGED_EVENT].forEach(name => {
+    window.addEventListener(name, handler);
+    stopCapture.push(() => window.removeEventListener(name, handler));
+  });
+  return seen;
+}
+
+function expectNoPasswordIn(seen: SeenEvent[], password: string) {
+  seen.forEach(event => {
+    expect(JSON.stringify(event.detail)).not.toContain(password);
+  });
+}
+
+// Only the session key of contracts/storage.md ST-4 is in web storage.
+function expectOnlySessionKey(userId: string | undefined) {
+  expect(localStorage.length).toBe(1);
+  expect(localStorage.key(0)).toBe(SESSION_KEY);
+  expect(localStorage.getItem(SESSION_KEY)).toBe(JSON.stringify({ userId }));
+  expect(sessionStorage.length).toBe(0);
 }
 
 async function fillSignup(email: string) {
@@ -59,6 +107,7 @@ describe('auth MFE signup', () => {
   it('creates the user with a 64-hex hash, sets the session and navigates', async () => {
     renderAt('/signup');
     const user = await fillSignup('Ada@Example.com');
+    const seen = captureEvents();
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(screen.getByTestId('where')).toBeTruthy());
     const stored = await findUserByEmail('ada@example.com');
@@ -68,6 +117,12 @@ describe('auth MFE signup', () => {
     expect(screen.getByTestId('where').textContent).toBe(`/user/${stored?.id}`);
     expect(JSON.stringify(stored)).not.toContain('secret-pw');
     expect(localStorage.getItem('funglr.session')).not.toContain('secret-pw');
+    expect(seen).toContainEqual({
+      type: SESSION_CHANGED_EVENT,
+      detail: { userId: stored?.id },
+    });
+    expectNoPasswordIn(seen, 'secret-pw');
+    expectOnlySessionKey(stored?.id);
   });
 
   it('shows the duplicate text and creates nothing', async () => {
@@ -92,6 +147,7 @@ describe('auth MFE login', () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText('Email address'), 'log@example.com');
     await user.type(screen.getByLabelText('Password'), 'secret-pw');
+    const seen = captureEvents();
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     const stored = await findUserByEmail('log@example.com');
     await waitFor(() =>
@@ -100,6 +156,35 @@ describe('auth MFE login', () => {
       ),
     );
     expect(getSession()).toEqual({ userId: stored?.id });
+    expect(seen).toContainEqual({
+      type: SESSION_CHANGED_EVENT,
+      detail: { userId: stored?.id },
+    });
+    expectNoPasswordIn(seen, 'secret-pw');
+  });
+
+  it('keeps the session only in the shared key, so it survives a re-render', async () => {
+    await signUp('keep@example.com');
+    localStorage.clear();
+    const { unmount } = renderAt('/login');
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Email address'), 'keep@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-pw');
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    const stored = await findUserByEmail('keep@example.com');
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe(
+        `/user/${stored?.id}`,
+      ),
+    );
+    expectOnlySessionKey(stored?.id);
+
+    // Reload stand-in: unmount the app and render it again from scratch.
+    unmount();
+    renderAt('/login');
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeTruthy();
+    expect(getSession()).toEqual({ userId: stored?.id });
+    expectOnlySessionKey(stored?.id);
   });
 
   it('shows LOGIN FAILED for a wrong password or unknown email', async () => {
