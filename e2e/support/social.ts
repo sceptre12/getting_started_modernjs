@@ -10,15 +10,19 @@ export function personRow(page: Page, fullName: string): Locator {
 export async function follow(page: Page, fullName: string): Promise<void> {
   await page.goto('/people');
   const row = personRow(page, fullName);
-  await row.getByRole('button', { name: 'Follow' }).click();
-  await expect(row.getByRole('button', { name: 'Unfollow' })).toBeVisible();
+  await row.getByRole('button', { name: 'Follow', exact: true }).click();
+  await expect(
+    row.getByRole('button', { name: 'Unfollow', exact: true }),
+  ).toBeVisible();
 }
 
 export async function unfollow(page: Page, fullName: string): Promise<void> {
   await page.goto('/people');
   const row = personRow(page, fullName);
-  await row.getByRole('button', { name: 'Unfollow' }).click();
-  await expect(row.getByRole('button', { name: 'Follow' })).toBeVisible();
+  await row.getByRole('button', { name: 'Unfollow', exact: true }).click();
+  await expect(
+    row.getByRole('button', { name: 'Follow', exact: true }),
+  ).toBeVisible();
 }
 
 // Like and Reblog are buttons with aria-pressed, scoped to the post card.
