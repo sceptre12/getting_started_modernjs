@@ -24,7 +24,11 @@ const steps = [
     'pnpm',
     ['exec', 'vitest', 'run', '--config', 'scripts/vitest.config.ts'],
   ],
-  ['standalone check of auth', 'node', ['scripts/standalone-check.mjs', 'auth']],
+  [
+    'standalone check of auth',
+    'node',
+    ['scripts/standalone-check.mjs', 'auth'],
+  ],
 ];
 for (const [label, command, args] of steps) {
   const code = step(label, command, args);

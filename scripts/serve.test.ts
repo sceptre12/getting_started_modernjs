@@ -59,7 +59,11 @@ describe('composed serve (PT-2, PT-3, RT-5)', () => {
 
   it('keeps serving the host when mfe_auth is stopped', async () => {
     await stack.stopOne('auth');
-    expect(await status(`http://localhost:${remotePort(bases, 'auth')}/static/remoteEntry.js`)).toBe(0);
+    expect(
+      await status(
+        `http://localhost:${remotePort(bases, 'auth')}/static/remoteEntry.js`,
+      ),
+    ).toBe(0);
     expect(await status(`${stack.url('host')}/login`)).toBe(200);
     // The rendered half (failure text AN-5, nav and footer) needs a browser:
     // scripts/browser-mount-check.mjs, run by the desk (architecture OD-1).

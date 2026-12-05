@@ -5,7 +5,12 @@ import { changedSpecs, selectSpecs } from './lib/e2e-select.mjs';
 describe('desk-e2e spec selection', () => {
   it('keeps only changed top-level e2e specs', () => {
     expect(
-      selectSpecs(['e2e/b.spec.ts', 'e2e/support/x.ts', 'src/a.ts', 'e2e/a.spec.ts']),
+      selectSpecs([
+        'e2e/b.spec.ts',
+        'e2e/support/x.ts',
+        'src/a.ts',
+        'e2e/a.spec.ts',
+      ]),
     ).toEqual({ mode: 'changed', files: ['e2e/a.spec.ts', 'e2e/b.spec.ts'] });
   });
 
@@ -19,9 +24,19 @@ describe('desk-e2e spec selection', () => {
       calls.push(args);
       return args[0] === 'merge-base' ? 'abc123' : 'e2e/a.spec.ts\n';
     };
-    expect(changedSpecs(runGit)).toEqual({ mode: 'changed', files: ['e2e/a.spec.ts'] });
+    expect(changedSpecs(runGit)).toEqual({
+      mode: 'changed',
+      files: ['e2e/a.spec.ts'],
+    });
     expect(calls[0]).toEqual(['merge-base', 'HEAD', 'ab2/team-a']);
-    expect(calls[1]).toEqual(['diff', '--name-only', 'abc123', 'HEAD', '--', 'e2e']);
+    expect(calls[1]).toEqual([
+      'diff',
+      '--name-only',
+      'abc123',
+      'HEAD',
+      '--',
+      'e2e',
+    ]);
   });
 
   it('falls back to all when the merge base is unavailable', () => {
