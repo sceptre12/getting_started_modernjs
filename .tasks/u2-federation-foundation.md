@@ -7,7 +7,7 @@
 Write scripts/: the composed serve, the dev helper, the check:build checks (build output, serve, MFE count), the standalone check, scripts/browser-mount-check.mjs and the two desk wrappers; measure which assetPrefix form works.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
+- Relevant contracts: `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261`, `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a`, `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 4.2 D1 and OD-1, item 7 (scripts)
 - Dependencies: u1 integrated (i1): needs the built host and six MFE dists. Last unit of st1.
 - Sub-task: st1 (federation-foundation, ticket LOCAL-77); unit ticket LOCAL-77; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e new.
@@ -33,7 +33,7 @@ Write scripts/: the composed serve, the dev helper, the check:build checks (buil
 |---|---|---|
 | `contracts/toolchain.md@2e045938f633aedc4fc9edee68b428dbbacc6261` | TC-3 scripts incl. `check:build`, TC-11 serving layout and fallback | contracts/toolchain.md |
 | `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a` | PT-1, PT-2 serve, PT-3 CORS and SPA fallback, PT-4 e2e URL, fixed rows 41080-41096 | contracts/ports.md |
-| `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59` | MF-5, MF-6, MF-7 | contracts/mfe-interface.md |
+| `contracts/mfe-interface.md@9ecef2cea37f71ee4c5544bb62f3c4bbc96c2c68` | MF-5, MF-6, MF-7 | contracts/mfe-interface.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | RT-5 deep link fallback, RT-6 failure text | contracts/routes.md |
 
 ## 5. Inherited Module API
