@@ -13,11 +13,7 @@ export function useFileUrl(
 
   useEffect(() => {
     const blob = dataRef.current;
-    if (
-      !hasData ||
-      !blob ||
-      typeof window.URL.createObjectURL !== 'function'
-    ) {
+    if (!hasData || !blob || typeof window.URL.createObjectURL !== 'function') {
       setUrl(undefined);
       return undefined;
     }
