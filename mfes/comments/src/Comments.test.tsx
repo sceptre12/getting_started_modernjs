@@ -264,7 +264,7 @@ describe('Comments', () => {
       within(item).getByRole('button', { name: 'Delete comment' }),
     );
     await waitFor(() => expect(one.queryByRole('listitem')).toBeNull());
-    expect(two.queryByRole('listitem')).toBeNull();
+    await waitFor(() => expect(two.queryByRole('listitem')).toBeNull());
   });
 
   it('emits funglr:data-changed with op put then op delete for comments', async () => {
