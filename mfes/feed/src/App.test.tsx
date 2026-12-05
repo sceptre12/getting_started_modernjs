@@ -44,11 +44,12 @@ function shownItems(): string[] {
 afterEach(() => vi.restoreAllMocks());
 
 describe('feed App', () => {
-  it('asks for a demo session when there is none', () => {
-    render(<App />);
+  it('renders nothing when there is no session', () => {
+    const { container } = render(<App />);
     expect(
-      screen.getByText('Start a demo session from the index page'),
-    ).toBeTruthy();
+      screen.queryByText('Start a demo session from the index page'),
+    ).toBeNull();
+    expect(container.innerHTML).toBe('');
     expect(screen.queryByTestId('card')).toBeNull();
   });
 
@@ -132,5 +133,39 @@ describe('feed App', () => {
 
     await setFollow(me.id, friend.id, false);
     await waitFor(() => expect(shownItems()).toEqual([`post:${fresh.id}`]));
+  });
+
+  it('shows a newly created reblog live, without a reload', async () => {
+    const me = await signInAs('Ada');
+    const author = await makeUser('Bob');
+    const post = await makeTextPost(author, 'orig');
+    render(<App />);
+    expect(await screen.findByText(EMPTY)).toBeTruthy();
+
+    await setReblog(post.id, me.id, true);
+    const expected = `reblog:${post.id}:${me.id}`;
+    await waitFor(() =>
+      expect(
+        screen.queryAllByTestId('card').map(c => c.getAttribute('data-item')),
+        `reblog item ${expected} not shown live`,
+      ).toContain(expected),
+    );
+  });
+
+  it('shows a newly created follow live, without a reload', async () => {
+    const me = await signInAs('Ada');
+    const friend = await makeUser('Bob');
+    const theirs = await makeTextPost(friend, 'theirs');
+    render(<App />);
+    expect(await screen.findByText(EMPTY)).toBeTruthy();
+
+    await setFollow(me.id, friend.id, true);
+    const expected = `post:${theirs.id}`;
+    await waitFor(() =>
+      expect(
+        screen.queryAllByTestId('card').map(c => c.getAttribute('data-item')),
+        `post ${expected} of newly followed ${friend.id} not shown live`,
+      ).toContain(expected),
+    );
   });
 });

@@ -12,6 +12,8 @@ const FEED_STORES: readonly StoreName[] = ['posts', 'reblogs', 'follows'];
 // Serves /dashboard (routes.md RT-1): the compose bar and the follow feed.
 // The list is the one `listFeed` of the shared layer (ST-11, DM-13, DM-14);
 // this component neither merges nor sorts it. No <Routes> here (MF-2).
+// With no session it renders nothing; the standalone page shows the demo
+// text (MF-5).
 export default function App() {
   const session = useSession();
   const userId = session ? session.userId : null;
@@ -22,7 +24,7 @@ export default function App() {
   );
 
   if (!userId) {
-    return <p>Start a demo session from the index page</p>;
+    return null;
   }
 
   return (
