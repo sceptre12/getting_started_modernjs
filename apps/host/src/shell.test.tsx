@@ -2,7 +2,9 @@ import '@testing-library/jest-dom/vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSession, setSession } from '@funglr/shared';
+import { createElement, useEffect } from 'react';
+import { useNavigate, useParams } from '@modern-js/runtime/router';
+import { createUser, getSession, setSession } from '@funglr/shared';
 import { ROUTE_TABLE } from './route-table';
 import { loginAsNewUser, renderAt } from './test-utils';
 
@@ -200,5 +202,76 @@ describe('Log Out (criterion 4)', () => {
     expect(
       await screen.findByRole('link', { name: 'Login' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('remote seams (RT-4, RT-6, MF-2)', () => {
+  it('a login through the auth remote ends on /user/<id> (RT-4)', async () => {
+    const loaders = await import('./remote-loaders');
+    const original = loaders.remoteLoaders.mfe_auth;
+    const user = await createUser({
+      firstName: 'Bea',
+      lastName: 'Mold',
+      email: 'bea@example.com',
+      password: 'secret1',
+    });
+    function Login() {
+      const navigate = useNavigate();
+      useEffect(() => {
+        setSession(user.id);
+        navigate(`/user/${user.id}`);
+      }, [navigate]);
+      return createElement('p', null, 'remote mfe_auth');
+    }
+    loaders.remoteLoaders.mfe_auth = () => Promise.resolve({ default: Login });
+    try {
+      renderAt('/login');
+      await waitFor(() => expect(where()).toBe(`/user/${user.id}`));
+      expect(await screen.findByText('remote mfe_profile')).toBeInTheDocument();
+    } finally {
+      loaders.remoteLoaders.mfe_auth = original;
+    }
+  });
+
+  it('a failed remote resets when the user navigates (RT-6)', async () => {
+    const loaders = await import('./remote-loaders');
+    const original = loaders.remoteLoaders.mfe_feed;
+    const error = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    loaders.remoteLoaders.mfe_feed = () => Promise.reject(new Error('boom'));
+    try {
+      await loginAsNewUser();
+      renderAt('/dashboard');
+      expect(
+        await screen.findByText('This section failed to load'),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'People' }),
+      );
+      expect(await screen.findByText('remote mfe_profile')).toBeInTheDocument();
+      expect(screen.queryByText('This section failed to load')).toBeNull();
+    } finally {
+      loaders.remoteLoaders.mfe_feed = original;
+      error.mockRestore();
+    }
+  });
+
+  it('a remote reads its route param with useParams, no nested Routes (MF-2)', async () => {
+    const loaders = await import('./remote-loaders');
+    const original = loaders.remoteLoaders.mfe_profile;
+    function Profile() {
+      const { userId } = useParams();
+      return createElement('p', null, `profile of ${userId}`);
+    }
+    loaders.remoteLoaders.mfe_profile = () =>
+      Promise.resolve({ default: Profile });
+    try {
+      await loginAsNewUser();
+      renderAt('/user/u42');
+      expect(await screen.findByText('profile of u42')).toBeInTheDocument();
+    } finally {
+      loaders.remoteLoaders.mfe_profile = original;
+    }
   });
 });

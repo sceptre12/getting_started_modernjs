@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy } from 'react';
 import type { ComponentType, ErrorInfo, ReactNode } from 'react';
+import { useLocation } from '@modern-js/runtime/router';
 import { remoteLoaders } from '../remote-loaders';
 import type { RemoteName } from '../route-table';
 
@@ -54,8 +55,10 @@ class RemoteBoundary extends Component<BoundaryProps, { failed: boolean }> {
 // A remote's failure shows in place; the rest of the shell keeps working (RT-6).
 export function RemoteRoute({ remote }: { remote: RemoteName }) {
   const Remote = lazyRemote(remote);
+  const { pathname } = useLocation();
+  // Keyed by remote and path, so a failure resets when the user navigates.
   return (
-    <RemoteBoundary remote={remote}>
+    <RemoteBoundary key={`${remote}:${pathname}`} remote={remote}>
       <Suspense fallback={<p>Loading</p>}>
         <Remote />
       </Suspense>

@@ -14,8 +14,9 @@ import { RemoteRoute } from './RemoteRoute';
 const PAGES = { home: HomePage, about: AboutPage, contact: ContactPage };
 
 // The guard (RT-2): logged out on a logged-in path goes to /login; logged in
-// on /login or /signup goes to /dashboard. While the session is checked
-// nothing is rendered, so no redirect loop can start.
+// on /login or /signup goes to /dashboard. While the session is checked a
+// logged-in path renders nothing (no redirect loop can start); a logged-out-only
+// path keeps its children, so the auth remote stays mounted through a login.
 function Guard({
   access,
   auth,
@@ -29,7 +30,7 @@ function Guard({
     return children;
   }
   if (auth.status === 'checking') {
-    return null;
+    return access === 'out' ? children : null;
   }
   if (access === 'in' && auth.status === 'out') {
     return <Navigate to={LOGIN_PATH} replace />;
