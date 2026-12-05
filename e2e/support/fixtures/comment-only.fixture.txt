@@ -1,0 +1,4 @@
+import { test } from "@playwright/test";
+
+// dispatchEvent and force: true in a comment are not hits
+test("1 comment only", async () => {});

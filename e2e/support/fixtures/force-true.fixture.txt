@@ -1,0 +1,5 @@
+import { test } from "@playwright/test";
+
+test("1 uses force", async ({ page }) => {
+  await page.getByRole("button", { name: "Submit" }).click({ force: true });
+});
