@@ -7,7 +7,7 @@
 Build the host: layout, nav, footer, route table, auth guard, redirects, the three public pages, session reading and Log Out.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/storage.md@1b9ebfa9c2f19b7f8958894e1b146a05e7db1e32`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`, `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7`
+- Relevant contracts: `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/storage.md@1b9ebfa9c2f19b7f8958894e1b146a05e7db1e32`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (host row), 4.1 cross-cutting items
 - Dependencies: st1 and st2 landed: host skeleton, `@funglr/shared`.
 - Sub-task: st3 (host-shell, ticket LOCAL-79); unit ticket LOCAL-79; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.

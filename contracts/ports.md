@@ -6,11 +6,11 @@ version: 1
 
 Labels: `brief §N.M` = section N item M of the owner's message `/Users/xavier/delivery/intents/funglr-ab2-team-a-message.md` (it wins on any difference). `proposed` = a design choice of this plan, not a measured fact. Rule ids in this file are cited by id from other documents and never restated there.
 
-Source: the owner's port range 41000-41099 (brief §5 "Ports"; run profile `ports.lane_base` 41000 and `lane_profile.lanes_max` 4, pinned profile). All allocations are `proposed`. This file only names ports; nothing is claimed here (the dispatch plan claims them).
+Source: the owner's port range 41000-41099 (brief §5 "Ports"; run profile `ports.lane_base` 41001 and `lane_profile.lanes_max` 4, pinned profile). All allocations are `proposed`. This file only names ports; nothing is claimed here (the dispatch plan claims them).
 
 ## Layout of the range
 
-- 41000-41079: lane blocks of 20 ports for unit work (lane k uses 41000 + 20k, k = 0..3); a unit running the whole stack in a lane sets the two base variables below inside its own block (PT-1 gives the values).
+- 41001-41079: lane blocks of 20 ports for unit work (lane k uses 41001 + 20k, k = 0..3); a unit running the whole stack in a lane sets the two base variables below inside its own block (PT-1 gives the values).
 - 41080-41089: dev servers (7 used, `FUNGLR_DEV_PORT_BASE` default 41080).
 - 41090-41099: composed production serve (7 used, `FUNGLR_SERVE_PORT_BASE` default 41090).
 

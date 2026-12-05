@@ -7,7 +7,7 @@
 Write the README that takes a new reader from a clean clone to every step of the bar, replacing the base README.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`
+- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 9 and 4.2 D6
 - Dependencies: None (independent sub-task st14). Cites the scripts of st1 by their contract names.
 - Sub-task: st14 (readme-docs, ticket LOCAL-86); unit ticket LOCAL-86; budget 20 min (profile `durations.unit_median_min`); review rung 1; e2e none.
@@ -29,7 +29,7 @@ Write the README that takes a new reader from a clean clone to every step of the
 | Contract | Field / Value | Authority |
 |---|---|---|
 | `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | TC-1 install forms, TC-3 and TC-4 scripts | contracts/toolchain.md |
-| `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7` | fixed ports 41080-41096, PT-1 | contracts/ports.md |
+| `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | fixed ports 41080-41096, PT-1 | contracts/ports.md |
 | `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633` | MF-5 standalone runs and sibling needs | contracts/mfe-interface.md |
 
 ## 5. Inherited Module API

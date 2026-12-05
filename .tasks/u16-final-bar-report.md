@@ -7,7 +7,7 @@
 Prove the bar on a clean clone of the integration head (steps 1-9) and write AB-REPORT.md naming the final commit.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7`
+- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 8, 9 and test-plan.md section B
 - Dependencies: Every other sub-task landed (st1-st14). Bar step 7 is blocked on OD-1 until the profile refresh has landed.
 - Sub-task: st15 (final-bar-report, ticket LOCAL-78); unit ticket LOCAL-78; budget 20 min (profile `durations.unit_median_min`); review rung 1; e2e none.
@@ -29,7 +29,7 @@ Prove the bar on a clean clone of the integration head (steps 1-9) and write AB-
 | Contract | Field / Value | Authority |
 |---|---|---|
 | `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | bar commands, TC-1 install forms | contracts/toolchain.md |
-| `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7` | fixed ports 41080-41096, PT-4 one owner of 41090 | contracts/ports.md |
+| `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | fixed ports 41080-41096, PT-4 one owner of 41090 | contracts/ports.md |
 
 ## 5. Inherited Module API
 No code is imported. Bar steps 1-9 and the rows bar-install .. bar-rules of test-plan.md section B are the procedure; each row's evidence owner is in that table.

@@ -7,7 +7,7 @@
 Turn the single-package demo repo into the pnpm workspace with the host skeleton and six MFE skeletons: pins, manifests, shared configs, unit-test setup, root scripts block, demo removal, the federation wiring and the committed lockfile.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`, `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
+- Relevant contracts: `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f`, `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`, `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (host and MFE rows), 4.1, 4.2 D1 and D2, 5 and 7
 - Dependencies: None before it in st1: it is the head of the chain and every later unit builds on its head. Needs the desk for the first INSTALL (non-frozen workspace add) and for later frozen restores. Blocks u2.
 - Sub-task: st1 (federation-foundation, ticket LOCAL-77); unit ticket LOCAL-77; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.
@@ -49,7 +49,7 @@ Turn the single-package demo repo into the pnpm workspace with the host skeleton
 |---|---|---|
 | `contracts/toolchain.md@b16d7777c8142cb13234a787819dbaab4ba5be9f` | TC-1 pins, TC-2 layout, TC-3 root scripts, TC-4 per-package scripts, TC-5 vitest setup and include globs, TC-7 dependencies, TC-9 no rule off, TC-10 remote settings, TC-11 serving layout | contracts/toolchain.md |
 | `contracts/mfe-interface.md@73e768780c78cb9f060b5b8f7bebd8a2fd63f633` | MF-1 remote entry, MF-2, MF-3 props, MF-4 ESLint no-restricted-imports, MF-5 standalone and no-session behaviour, MF-6 consumption map, MF-8 remotes.d.ts stub | contracts/mfe-interface.md |
-| `contracts/ports.md@b56e56f6d04d7654c28b0de84d06a152d74b8ff7` | PT-1 environment variables, PT-5 range | contracts/ports.md |
+| `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714` | PT-1 environment variables, PT-5 range | contracts/ports.md |
 | `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479` | RT-1 route-to-remote map used by the host stub route | contracts/routes.md |
 
 ## 5. Inherited Module API
