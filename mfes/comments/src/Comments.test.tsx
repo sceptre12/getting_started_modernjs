@@ -18,7 +18,7 @@ function recordCommentEvents(): {
 } {
   const seen: string[] = [];
   const handler = (event: Event) => {
-    const detail = (event as CustomEvent<DataChangedDetail>).detail;
+    const { detail } = event as CustomEvent<DataChangedDetail>;
     if (detail.store === 'comments') {
       seen.push(detail.op);
     }
