@@ -65,14 +65,14 @@ From st1 u1: the standalone entry, index page and stub exposed modules of this M
 pnpm --filter @funglr/mfe-profile test
 # criterion 2: typecheck
 pnpm --filter @funglr/mfe-profile typecheck
-# criterion 3: build
-pnpm --filter @funglr/mfe-profile build
+# criterion 3: build (lane row env: remote URLs are baked at build time, TC-11)
+FUNGLR_DEV_PORT_BASE=41021 FUNGLR_SERVE_PORT_BASE=41031 pnpm --filter @funglr/mfe-profile build
 # criterion 4: standalone
 FUNGLR_DEV_PORT_BASE=41021 FUNGLR_SERVE_PORT_BASE=41031 node scripts/standalone-check.mjs profile   # lane row env
 # criterion 5: lint
 pnpm lint && git diff --quiet
 ```
-Done token: `U9-OK`; verifier: `pnpm --filter @funglr/mfe-profile test && pnpm --filter @funglr/mfe-profile typecheck && pnpm --filter @funglr/mfe-profile build && FUNGLR_DEV_PORT_BASE=41021 FUNGLR_SERVE_PORT_BASE=41031 node scripts/standalone-check.mjs profile && pnpm lint && git diff --quiet && echo U9-OK` (exit 0, last stdout line equals the token).
+Done token: `U9-OK`; verifier: `pnpm --filter @funglr/mfe-profile test && pnpm --filter @funglr/mfe-profile typecheck && FUNGLR_DEV_PORT_BASE=41021 FUNGLR_SERVE_PORT_BASE=41031 pnpm --filter @funglr/mfe-profile build && FUNGLR_DEV_PORT_BASE=41021 FUNGLR_SERVE_PORT_BASE=41031 node scripts/standalone-check.mjs profile && pnpm lint && git diff --quiet && echo U9-OK` (exit 0, last stdout line equals the token).
 Run every pnpm command in the worktree after the lead's desk restore (`corepack pnpm@9.15.9 install --frozen-lockfile --ignore-scripts`); node and corepack come from the profile `node.prefix_cmd`. A command your sandbox denies is a desk named run (`test`, `build`) or a stop-and-report, never a workaround.
 
 ## 10. Branch and Worktree
@@ -89,6 +89,6 @@ On any of these, write `.decisions/u9.md` (template: `skills/delivery-run/refere
 Reminder (owner, verbatim): "Additionally ensure the ticket also has reminders to everyone to not increase scope and to focus on their assigned goals". Stay inside section 3; anything else is proposed to the lead as a question, never done.
 
 Carried review rows (plan review r2, pointer only):
-- PLAN-B2-1 | Medium | the section 9 build runs with the lane env on the build: remote URLs are baked at build time (contracts/toolchain.md TC-11, rule stated once in u1 section 5), so the lead exports the lane bases of section 7 on `pnpm --filter @funglr/mfe-profile build` as well as on the standalone check | carried u9 | /Users/xavier/delivery/run-1-20261205/review/plan/blind-read-plan-r2-20261205.md
+- PLAN-B2-1 | Medium | DISCHARGED (round 3, option V, text only), pointer only, owner row u2 section 12: the section 9 build runs with the lane env on the build: remote URLs are baked at build time (contracts/toolchain.md TC-11, rule stated once in u1 section 5), so the lead exports the lane bases of section 7 on `pnpm --filter @funglr/mfe-profile build` as well as on the standalone check | pointer only | /Users/xavier/delivery/run-1-20261205/review/plan/blind-read-plan-r2-20261205.md
 - F3 | Medium | the profile list comes from `listProfileItems(userId)` of `@funglr/shared` (contracts/storage.md ST-11, u3 owns the one implementation); this MFE does not merge or sort posts and reblogs itself | carried u9, pointer only | /Users/xavier/delivery/run-1-20261205/review/st0/pr-review-5e53a770/synth-r1.md
 - F5 | Medium | the `Start demo session` button on the index page is a stub from u1; wire its click to `seedDemoUser()` of `@funglr/shared` (contracts/storage.md ST-12) | carried u9, pointer only | /Users/xavier/delivery/run-1-20261205/review/st0/pr-review-5e53a770/synth-r1.md

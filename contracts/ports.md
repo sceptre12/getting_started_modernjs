@@ -10,7 +10,7 @@ Source: the owner's port range 41000-41099 (brief §5 "Ports"; run profile `port
 
 ## Layout of the range
 
-- 41001-41079: lane blocks of 20 ports for unit work (lane k uses 41001 + 20k, k = 0..3); a unit running the whole stack in a lane sets the two base variables below inside its own block (PT-1 gives the values).
+- 41001-41079: four lane blocks of 20 ports for unit work, the blocks starting at 41001, 41021, 41041 and 41061 (lane k uses 41001 + 20k, k = 0..3); only offsets 0-6 of each base are used (the last used lane port is 41077), and 41080 is never a lane port (it is the host dev default below); a unit running the whole stack in a lane sets the two base variables below inside its own block (PT-1 gives the values).
 - 41080-41089: dev servers (7 used, `FUNGLR_DEV_PORT_BASE` default 41080).
 - 41090-41099: composed production serve (7 used, `FUNGLR_SERVE_PORT_BASE` default 41090).
 

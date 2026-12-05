@@ -7,7 +7,7 @@
 Build the host: layout, nav, footer, route table, auth guard, redirects, the three public pages, session reading and Log Out.
 
 ## 2. Context Package
-- Relevant contracts: `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`, `contracts/ports.md@78936df7c386714693cd5745c8eeec58241f0714`
+- Relevant contracts: `contracts/routes.md@c0280d5f58c3276c95be52efaac1475cc4024479`, `contracts/a11y-names.md@abba42d2b44d2a579b9e3e4267eeabdec2b53c1b`, `contracts/storage.md@e0aab23990a4e5877451e9892c5ba3cdb06e4f98`, `contracts/events.md@981f195fea4ad404240f8ff2614c15ef7850905a`, `contracts/mfe-interface.md@c68595719954061544979b179d194b0a5451ea59`, `contracts/ports.md@29e1cdffed7f53678a372f1c5ded3ece3579fb4a`
 - Relevant architecture: `/Users/xavier/projects/agent-hq-workspace/plans/funglr-ab2-team-a/run-1-20261205/architecture.md` section 3 (host row), 4.1 cross-cutting items
 - Dependencies: st1 and st2 landed: host skeleton, `@funglr/shared`.
 - Sub-task: st3 (host-shell, ticket LOCAL-79); unit ticket LOCAL-79; budget 20 min (profile `durations.unit_median_min`); review rung 3; e2e none.
@@ -62,12 +62,12 @@ From st1 u1: host skeleton with the stub remote route; from u3: `useSession()` a
 pnpm --filter @funglr/host test
 # criterion 2: typecheck
 pnpm --filter @funglr/host typecheck
-# criterion 3: build
-pnpm --filter @funglr/host build
+# criterion 3: build (lane/a row env: remote URLs are baked at build time, TC-11)
+FUNGLR_DEV_PORT_BASE=41001 FUNGLR_SERVE_PORT_BASE=41011 pnpm --filter @funglr/host build
 # criterion 4: lint
 pnpm lint && git diff --quiet
 ```
-Done token: `U4-OK`; verifier: `pnpm --filter @funglr/host test && pnpm --filter @funglr/host typecheck && pnpm --filter @funglr/host build && pnpm lint && git diff --quiet && echo U4-OK` (exit 0, last stdout line equals the token).
+Done token: `U4-OK`; verifier: `pnpm --filter @funglr/host test && pnpm --filter @funglr/host typecheck && FUNGLR_DEV_PORT_BASE=41001 FUNGLR_SERVE_PORT_BASE=41011 pnpm --filter @funglr/host build && pnpm lint && git diff --quiet && echo U4-OK` (exit 0, last stdout line equals the token).
 Run every pnpm command in the worktree after the lead's desk restore (`corepack pnpm@9.15.9 install --frozen-lockfile --ignore-scripts`); node and corepack come from the profile `node.prefix_cmd`. A command your sandbox denies is a desk named run (`test`, `build`) or a stop-and-report, never a workaround.
 
 ## 10. Branch and Worktree
@@ -84,4 +84,4 @@ On any of these, write `.decisions/u4.md` (template: `skills/delivery-run/refere
 Reminder (owner, verbatim): "Additionally ensure the ticket also has reminders to everyone to not increase scope and to focus on their assigned goals". Stay inside section 3; anything else is proposed to the lead as a question, never done.
 
 Carried review rows (plan review r2, pointer only):
-- PLAN-B2-1 | Medium | the section 9 build runs with the lane env on the build: remote URLs are baked at build time (contracts/toolchain.md TC-11), so the lead exports the lane bases of section 7 (`FUNGLR_DEV_PORT_BASE` and `FUNGLR_SERVE_PORT_BASE`) on `pnpm --filter @funglr/host build` as well as on any check that serves its output | carried u4, rule stated once in u1 section 5 | /Users/xavier/delivery/run-1-20261205/review/plan/blind-read-plan-r2-20261205.md
+- PLAN-B2-1 | Medium | DISCHARGED (round 3, option V, text only), pointer only, owner row u2 section 12: the section 9 build runs with the lane env on the build: remote URLs are baked at build time (contracts/toolchain.md TC-11), so the lead exports the lane bases of section 7 (`FUNGLR_DEV_PORT_BASE` and `FUNGLR_SERVE_PORT_BASE`) on `pnpm --filter @funglr/host build` as well as on any check that serves its output | pointer only, rule stated once in u1 section 5 | /Users/xavier/delivery/run-1-20261205/review/plan/blind-read-plan-r2-20261205.md
