@@ -19,9 +19,7 @@ describe('useLiveQuery (EV-4)', () => {
     await act(async () => {
       await makeTextPost(author);
     });
-    await waitFor(() =>
-      expect(result.current?.length).toBe(1),
-    );
+    await waitFor(() => expect(result.current?.length).toBe(1));
   });
 
   it('applies only the latest result: a slow query followed by a fast one', async () => {
