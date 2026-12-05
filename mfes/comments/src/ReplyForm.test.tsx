@@ -15,12 +15,13 @@ describe('ReplyForm', () => {
     mockedAdd.mockReset();
     mockedAdd.mockReturnValue(
       new Promise(resolve => {
-        resolveAdd = () => resolve({} as Awaited<ReturnType<typeof addComment>>);
+        resolveAdd = () =>
+          resolve({} as Awaited<ReturnType<typeof addComment>>);
       }),
     );
     render(<ReplyForm postId="p1" viewerId="u1" />);
 
-    const box = screen.getByLabelText('Write a reply...') as HTMLInputElement;
+    const box = screen.getByLabelText<HTMLInputElement>('Write a reply...');
     await userEvent.type(box, 'hello');
     const submit = screen.getByRole('button', { name: 'Submit' });
     await userEvent.click(submit);
@@ -41,7 +42,7 @@ describe('ReplyForm', () => {
     mockedAdd.mockRejectedValue(new Error('nope'));
     render(<ReplyForm postId="p1" viewerId="u1" />);
 
-    const box = screen.getByLabelText('Write a reply...') as HTMLInputElement;
+    const box = screen.getByLabelText<HTMLInputElement>('Write a reply...');
     await userEvent.type(box, 'hello');
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
