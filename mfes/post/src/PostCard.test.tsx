@@ -1,5 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNotes, getPost, setLike, setReblog } from '@funglr/shared';
 
@@ -28,8 +28,8 @@ vi.mock('./CommentsRemote', async () => {
 const pressed = (element: HTMLElement) => element.getAttribute('aria-pressed');
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => 'blob:test');
-  URL.revokeObjectURL = vi.fn();
+  window.URL.createObjectURL = vi.fn(() => 'blob:test');
+  window.URL.revokeObjectURL = vi.fn();
 });
 
 describe('PostCard', () => {

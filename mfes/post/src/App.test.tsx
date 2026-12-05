@@ -40,15 +40,15 @@ describe('post App', () => {
     expect(
       screen.getByTestId('comments-remote').getAttribute('data-expanded'),
     ).toBe('true');
-    expect(
-      screen.queryByRole('button', { name: 'More comments' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More comments' })).toBeNull();
   });
 
   it('shows Post not found in place for an unknown id, without echoing it', async () => {
     const author = await makeUser('Ada');
     signIn(author);
-    const { container } = renderAt(`/post/${encodeURIComponent('<b>nope</b>')}`);
+    const { container } = renderAt(
+      `/post/${encodeURIComponent('<b>nope</b>')}`,
+    );
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Post not found');
     expect(container.innerHTML).not.toContain('nope');

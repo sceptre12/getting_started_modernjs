@@ -16,11 +16,11 @@ interface BoundaryState {
 
 // RT-6 / AN-5: a remote that fails to load shows an in-place message.
 class LoadBoundary extends Component<{ children: ReactNode }, BoundaryState> {
-  state: BoundaryState = { failed: false };
-
   static getDerivedStateFromError(): BoundaryState {
     return { failed: true };
   }
+
+  state: BoundaryState = { failed: false };
 
   render(): ReactNode {
     if (this.state.failed) {

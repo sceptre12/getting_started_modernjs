@@ -13,15 +13,19 @@ export function useFileUrl(
 
   useEffect(() => {
     const blob = dataRef.current;
-    if (!hasData || !blob || typeof URL.createObjectURL !== 'function') {
+    if (
+      !hasData ||
+      !blob ||
+      typeof window.URL.createObjectURL !== 'function'
+    ) {
       setUrl(undefined);
       return undefined;
     }
-    const created = URL.createObjectURL(blob);
+    const created = window.URL.createObjectURL(blob);
     setUrl(created);
     return () => {
-      if (typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(created);
+      if (typeof window.URL.revokeObjectURL === 'function') {
+        window.URL.revokeObjectURL(created);
       }
     };
   }, [key, hasData]);

@@ -14,7 +14,7 @@ function usePostId(): string | undefined {
     return params.postId;
   }
   const match = POST_PATH.exec(location.pathname);
-  return match && match[1] ? decodeURIComponent(match[1]) : undefined;
+  return match?.[1] ? decodeURIComponent(match[1]) : undefined;
 }
 
 // `/post/:postId` (contracts/routes.md): one expanded card, or an in-place

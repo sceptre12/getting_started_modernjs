@@ -33,8 +33,8 @@ export default function PostCard({
   );
   const post = data ? data.post : undefined;
   const fileUrl = useFileUrl(
-    post && post.file ? post.file.data : undefined,
-    post && post.file ? `${post.id}:${post.file.name}:${post.file.size}` : '',
+    post?.file ? post.file.data : undefined,
+    post?.file ? `${post.id}:${post.file.name}:${post.file.size}` : '',
   );
 
   if (!data || !post) {
