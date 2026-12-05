@@ -5,8 +5,10 @@ import {
   setSession,
 } from '@funglr/shared';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import App from './App';
 
 const router = vi.hoisted(() => ({
   pathname: '/compose/text',
@@ -17,8 +19,6 @@ vi.mock('@modern-js/runtime/router', () => ({
   useNavigate: () => router.navigate,
   useLocation: () => ({ pathname: router.pathname }),
 }));
-
-import App from './App';
 
 const ONE_MB = 1048576;
 

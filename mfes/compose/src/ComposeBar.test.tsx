@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import ComposeBar from './ComposeBar';
 
 const navigate = vi.hoisted(() => vi.fn());
 
@@ -8,8 +10,6 @@ vi.mock('@modern-js/runtime/router', () => ({
   useNavigate: () => navigate,
   useLocation: () => ({ pathname: '/' }),
 }));
-
-import ComposeBar from './ComposeBar';
 
 describe('ComposeBar', () => {
   beforeEach(() => {
