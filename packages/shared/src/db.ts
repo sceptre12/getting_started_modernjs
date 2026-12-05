@@ -65,7 +65,10 @@ export interface TxContext {
     index: string,
     key: string,
   ) => Promise<number>;
-  put: (store: StoreName, value: { id: string }) => Promise<void>;
+  put: <V extends { id: string }>(
+    store: StoreName,
+    value: V,
+  ) => Promise<void>;
   remove: (store: StoreName, id: string) => Promise<void>;
 }
 
