@@ -22,7 +22,7 @@ From a clean clone:
 corepack pnpm@9.15.9 install --frozen-lockfile
 ```
 
-This runs the `prepare` script, so husky may set `core.hooksPath`; that is tolerated (TC-1). Restores in CI-like worktrees use the same line with `--ignore-scripts` appended.
+Success: exits 0 with the lockfile unchanged (unverified; the install was not run by this README's author). This runs the `prepare` script, so husky may set `core.hooksPath`; that is tolerated (TC-1). Restores in CI-like worktrees use the same line with `--ignore-scripts` appended.
 
 ## Lint
 
@@ -38,7 +38,7 @@ ESLint over the whole workspace with `--fix`; it must leave `git status` clean.
 pnpm typecheck
 ```
 
-Runs `tsc --noEmit` for the root, every `@funglr/*` package and `e2e/tsconfig.json`.
+Runs `tsc --noEmit` for the root, every `@funglr/*` package and `e2e/tsconfig.json`. Success: exits 0 (the desk gate on this branch's head ran it with exit 0).
 
 ## Test
 
@@ -46,7 +46,7 @@ Runs `tsc --noEmit` for the root, every `@funglr/*` package and `e2e/tsconfig.js
 pnpm test
 ```
 
-Vitest unit tests (jsdom, Testing Library, fake-indexeddb) for all packages. Tests that need `dist/` output or live servers are not part of `pnpm test`; they run through `pnpm check:build` after `pnpm build`.
+Vitest unit tests (jsdom, Testing Library, fake-indexeddb) for all packages, per `contracts/toolchain.md` TC-5 (proposed; not run by this README's author). Success: exits 0 (the desk gate on this branch's head ran it with exit 0). Tests that need `dist/` output or live servers are not part of `pnpm test`; they run through `pnpm check:build` after `pnpm build`.
 
 ## Build
 
@@ -54,7 +54,7 @@ Vitest unit tests (jsdom, Testing Library, fake-indexeddb) for all packages. Tes
 pnpm build
 ```
 
-Builds the host and all six MFEs. Remote URLs and asset prefixes are resolved at build time from `FUNGLR_SERVE_PORT_BASE` (default block 41090, TC-11), so build with the same variable you serve with.
+Builds the host and all six MFEs. Remote URLs and asset prefixes are resolved at build time from `FUNGLR_SERVE_PORT_BASE` (default block 41090, TC-11), so build with the same variable you serve with (per TC-11, proposed and unmeasured; not run by this README's author). Success: exits 0 (the desk gate on this branch's head ran it with exit 0).
 
 ## Serve
 
@@ -62,11 +62,11 @@ Builds the host and all six MFEs. Remote URLs and asset prefixes are resolved at
 pnpm serve
 ```
 
-Serves the composed production build from the existing `dist` folders in one command (PT-2). It does not rebuild, so run `pnpm build` first. Open the app at:
+Serves the composed production build from the existing `dist` folders in one command (PT-2; proposed, not run by this README's author). It does not rebuild, so run `pnpm build` first. Open the app at:
 
 - http://localhost:41090 (port 41090)
 
-Ports (PT-1; the base is `FUNGLR_SERVE_PORT_BASE`, default 41090):
+Ports (per `contracts/ports.md` PT-1, proposed and unmeasured; not run by this README's author; the base is `FUNGLR_SERVE_PORT_BASE`, default 41090):
 
 | Service | Port |
 |---|---|
@@ -96,6 +96,8 @@ Ports (PT-1; the base is `FUNGLR_SERVE_PORT_BASE`, default 41090):
    pnpm e2e
    ```
 
+   Success: the Playwright run exits 0 (unverified; `contracts/toolchain.md` does not state it and the e2e run was not performed by this README's author).
+
 ## Run one MFE standalone
 
 Every MFE package has `dev`, `build`, `serve`, `test` and `typecheck` (TC-4), invoked as `pnpm --filter @funglr/mfe-<name> <script>`. Its `dev` server uses the dev ports of `contracts/ports.md` (41081-41086, `FUNGLR_DEV_PORT_BASE` default 41080); `serve` serves its own `dist` on its serve port below. Standalone, the MFE has an index page at `/` linking to its paths (the comments MFE shows one demo post with its comment section).
@@ -106,6 +108,8 @@ Build and serve one MFE, for example auth:
 pnpm --filter @funglr/mfe-auth build
 pnpm --filter @funglr/mfe-auth serve
 ```
+
+Success: each command exits 0 and `serve` stays running on its port (unverified; not run by this README's author).
 
 | MFE | Package | Serve port | Needs served alongside it (transitive closure, MF-5, MF-6) |
 |---|---|---|---|
