@@ -86,7 +86,7 @@ export default function PostForm({ kind }: { kind: PostKind }) {
   const fileLabel = kind === 'image' ? 'Image file' : 'Audio file';
 
   return (
-    <form aria-label={FORM_NAMES[kind]} onSubmit={onSubmit}>
+    <form aria-label={FORM_NAMES[kind]} onSubmit={onSubmit} noValidate>
       <div>
         <label htmlFor={`${kind}-title`}>Title</label>
         <input
