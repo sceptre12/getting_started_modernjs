@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { createMemoryRouter, RouterProvider } from '@modern-js/runtime/router';
 import { getSession } from '@funglr/shared';
@@ -23,6 +23,33 @@ vi.mock('./remote-loaders', () => {
       mfe_feed: make('mfe_feed'),
     },
   };
+});
+
+// jsdom's AbortSignal is not an instance of the AbortSignal that Node's
+// (undici) Request checks, so the data router's `new Request(url, { signal })`
+// throws on newer Node. The router only reads url, method, headers and signal
+// from the request it hands to loaders, so a plain stand-in is enough here.
+class FakeRequest {
+  readonly url: string;
+
+  readonly method: string = 'GET';
+
+  readonly headers: Headers = new Headers();
+
+  readonly signal: AbortSignal;
+
+  constructor(url: string | { href: string }, init?: { signal?: AbortSignal }) {
+    this.url = typeof url === 'string' ? url : url.href;
+    this.signal = init?.signal ?? new AbortController().signal;
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('Request', FakeRequest);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 // Log Out from a protected page must end on /home (RT-4) and never pass
