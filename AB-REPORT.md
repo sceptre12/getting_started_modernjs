@@ -75,6 +75,22 @@ Six desk runs, all `rc=0` and log ending `PASS`: compose (`...T171800Z-15`), com
 ### Step 9 - the README takes a new reader from clean clone to all of the above (partly verified)
 What was checked: the install line (Step 1, run by the desk, exact text), lint, typecheck, test, build, `pnpm serve` with the app at http://localhost:41090 and the port table 41090-41096 (all seven answered 200, Step 6), `pnpm e2e` with the server on 41090 (Step 7, through the desk, which starts its own server), and per-MFE standalone with the closure table (Step 8, via desk commands). What was not verified, honestly: (a) no human or agent typed the README's literal `pnpm ...` lines, because workers run no pnpm; the equivalent scripts ran through the desk or as `node scripts/<file>.mjs`; (b) `corepack pnpm@9.15.9 exec playwright install chromium` was not run by me (the conductor's desk step `playwright-browsers` pre-staged the browser; the desk e2e ran against it); (c) the README's own text marks several lines "unverified"/"not run by this README's author"; I did not edit it (out of scope). The README's ports and MFE closure table matched what ran. Step 9 is therefore recorded as "consistent with every command that ran, not followed literally by a new reader".
 
+README text check (added at the coordinator's request, read-only, a Sonnet agent reading `README.md` at `aa75b22c` top to bottom against what was run; a text comparison, nothing executed):
+
+| step | README says | verdict | difference |
+|---|---|---|---|
+| 1 install | `corepack pnpm@9.15.9 install --frozen-lockfile` (L22), `--ignore-scripts` variant for CI-like worktrees (L25) | match | both variants stated |
+| 2 lint | `pnpm lint`, must leave `git status` clean (L30-33) | match | does not spell `git status --short` |
+| 3 typecheck | `pnpm typecheck` (L38) | match | none |
+| 4 build and check:build | `pnpm build` (L54); `check:build` only named, no command (L49) | differs | `pnpm check:build` has no command line; the README does not say it refuses to run unless `FUNGLR_SERVE_PORT_BASE` is set, and L57/L69 call the variable defaulted to 41090 |
+| 5 test | `pnpm test`, section order lint, typecheck, test, build (L46) | match | none |
+| 6 serve | `pnpm serve`, build first (L65), app at http://localhost:41090, ports 41090-41096 table (L67-79) | differs (minor) | run set `FUNGLR_SERVE_PORT_BASE=41090` explicitly; the README does not state the HTTP 200 expectation |
+| 7 e2e | install chromium, build, keep `pnpm serve` on 41090, then `pnpm e2e` (L83-96) | match on commands, port and order; differs on mechanism | the desk `e2e` command started and stopped its own serve; the README does not mention it |
+| 8 standalone | `pnpm --filter @funglr/mfe-<name> build` then `serve`, closure table with serve ports (L103-121) | differs | the run used `scripts/standalone-check.mjs` through desk commands; the README names that script but says its invocation is not documented; it does not say the script builds a missing `dist` or needs `FUNGLR_SERVE_PORT_BASE` |
+| 9 order | install, lint, typecheck, test, build, serve, e2e, standalone | match, one gap | the run also ran `check:build`, which the README never places in the order |
+
+Also noted by that check: the README's closing section says it was written without running any command, which is stale now that the steps have been run; and its wording "unverified" on several lines was left as written (the README is out of scope for this unit).
+
 ### Check bar-check-build: `pnpm check:build` (clean clone, executor, `node scripts/check-build.mjs`)
 Run twice. Without `FUNGLR_SERVE_PORT_BASE` it ran its 35 unit tests (4 files, all passed) and then refused the standalone check with "FUNGLR_SERVE_PORT_BASE is unset: refusing to run", `FAIL 1`, rc=1 (the refusal is the script's documented behaviour, not a code failure). With `FUNGLR_SERVE_PORT_BASE=41090` (ports claimed): tests passed, `check:build: standalone check of auth` `PASS`, `check:build: ok`. Tree clean afterwards.
 
