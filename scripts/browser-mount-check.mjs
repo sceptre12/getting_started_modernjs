@@ -17,6 +17,7 @@ const authEntry = `http://localhost:${remotePort(
 )}/static/remoteEntry.js`;
 const FAILURE_TEXT = 'This section failed to load';
 const WAIT_MS = 15000;
+const MAX_LOG_CHARS = 300;
 
 let failures = 0;
 async function check(label, run) {
@@ -31,6 +32,11 @@ async function check(label, run) {
   }
 }
 
+// One diagnostic line per browser console error/warning or failed request.
+function logLine(prefix, text) {
+  process.stderr.write(`${prefix} ${String(text).slice(0, MAX_LOG_CHARS)}\n`);
+}
+
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
@@ -42,6 +48,17 @@ async function openPage(browser, { blockAuth }) {
   const page = await context.newPage();
   const seen = { pageErrors: [], authEntryStatus: null };
   page.on('pageerror', error => seen.pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' || message.type() === 'warning') {
+      logLine('console:', `${message.type()}: ${message.text()}`);
+    }
+  });
+  page.on('requestfailed', request => {
+    logLine(
+      'requestfailed:',
+      `${request.url()} ${request.failure()?.errorText ?? ''}`,
+    );
+  });
   page.on('response', response => {
     if (response.url() === authEntry) {
       seen.authEntryStatus = response.status();
