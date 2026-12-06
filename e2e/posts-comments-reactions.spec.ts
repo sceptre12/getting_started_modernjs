@@ -202,6 +202,12 @@ test('16 text post needs Title, Subject and Body', async ({ page }) => {
   await expect(submit, 'Submit is enabled with all three').toBeEnabled();
   await form.getByLabel('Title').fill('   ');
   await expect(submit, 'a blank Title disables Submit again').toBeDisabled();
+  await form.getByLabel('Title').fill('Required fields title');
+  await expect(submit, 'Submit is enabled once more').toBeEnabled();
+  await form.getByLabel('Subject').fill('');
+  await expect(submit, 'an empty Subject disables Submit').toBeDisabled();
+  await form.getByLabel('Subject').fill('Required fields subject');
+  await expect(submit, 'Submit is enabled with Subject back').toBeEnabled();
 });
 
 test('17 image post needs Title, Subject and an image of an accepted type', async ({
@@ -227,6 +233,10 @@ test('17 image post needs Title, Subject and an image of an accepted type', asyn
   await expect(submit, 'an empty Title disables Submit').toBeDisabled();
   await form.getByLabel('Title').fill(title);
   await expect(submit, 'Submit is enabled again').toBeEnabled();
+  await form.getByLabel('Subject').fill('');
+  await expect(submit, 'an empty Subject disables Submit').toBeDisabled();
+  await form.getByLabel('Subject').fill('Image fields subject');
+  await expect(submit, 'Submit is enabled with Subject back').toBeEnabled();
   await form.getByLabel('Image file').setInputFiles(fixturePath('sample.mp3'));
   await expect(alert, 'an audio file is refused as an image').toHaveText(
     BAD_TYPE,
@@ -273,6 +283,23 @@ test('18 audio post needs Title, Subject and an audio file; Body is optional', a
       `${name} enables Submit with the Body left empty`,
     ).toBeEnabled();
   }
+  await form.getByLabel('Title').fill('');
+  await expect(submit, 'an empty Title disables Submit').toBeDisabled();
+  await form.getByLabel('Title').fill(title);
+  await expect(submit, 'Submit is enabled with Title back').toBeEnabled();
+  await form.getByLabel('Subject').fill('');
+  await expect(submit, 'an empty Subject disables Submit').toBeDisabled();
+  await form.getByLabel('Subject').fill('Audio fields subject');
+  await expect(submit, 'Submit is enabled with Subject back').toBeEnabled();
+  await form.getByLabel('Title').fill('');
+  await form.getByLabel('Subject').fill('');
+  await expect(
+    submit,
+    'an empty Title and Subject keep Submit disabled',
+  ).toBeDisabled();
+  await form.getByLabel('Title').fill(title);
+  await form.getByLabel('Subject').fill('Audio fields subject');
+  await expect(submit, 'Submit is enabled with both back').toBeEnabled();
   await submit.click();
   await expectSaved(page, title);
   await expect(
@@ -539,6 +566,11 @@ test('22 Delete post is for the author only and removes the post everywhere', as
   let card = postCard(page, title);
   await comment(card, 'Ann doomed comment');
   await like(card);
+  await saveTextPost(page, {
+    title: 'Ann kept post',
+    subject: 'Ann kept subject',
+    body: 'Ann kept body',
+  });
   await logOut(page);
 
   const bob = await register(page, 'bob');
@@ -554,6 +586,11 @@ test('22 Delete post is for the author only and removes the post everywhere', as
   ).toBeVisible();
   await like(card);
   await reblog(card);
+  await saveTextPost(page, {
+    title: 'Bob kept post',
+    subject: 'Bob kept subject',
+    body: 'Bob kept body',
+  });
   await logOut(page);
 
   await signIn(page, ann);
@@ -568,6 +605,10 @@ test('22 Delete post is for the author only and removes the post everywhere', as
     'the author profile loads',
   ).toBeVisible();
   await expect(
+    postCard(page, 'Ann kept post'),
+    'the author profile list is loaded: the kept post is shown',
+  ).toBeVisible();
+  await expect(
     postCard(page, title),
     'the deleted post is gone from the author profile',
   ).toHaveCount(0);
@@ -580,14 +621,22 @@ test('22 Delete post is for the author only and removes the post everywhere', as
     'the reblogger profile loads',
   ).toBeVisible();
   await expect(
+    postCard(page, 'Bob kept post'),
+    'the reblogger profile list is loaded: the kept post is shown',
+  ).toBeVisible();
+  await expect(
     postCard(page, title),
     'the deleted post is gone from the reblogger profile',
   ).toHaveCount(0);
   await page.goto('/dashboard');
   await expect(
-    page.getByText(EMPTY_FEED),
-    'the deleted post is gone from the reblogger feed',
+    postCard(page, 'Bob kept post'),
+    'the reblogger feed is loaded: the kept post is shown',
   ).toBeVisible();
+  await expect(
+    postCard(page, title),
+    'the deleted post is gone from the reblogger feed',
+  ).toHaveCount(0);
 });
 
 test('23 each card has a reply box and Submit; an empty reply is not sent', async ({
@@ -734,6 +783,10 @@ test('26 Delete comment shows for the comment author and the post author and rem
 
   const bob = await register(page, 'bob');
   card = await cardAt(page, ann.path, title);
+  await expect(
+    commentRow(card, ann.name),
+    'the comments remote shows the comment of Ann',
+  ).toBeVisible();
   await expect(
     commentRow(card, ann.name).getByRole('button', {
       name: 'Delete comment',
