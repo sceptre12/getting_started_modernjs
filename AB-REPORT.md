@@ -6,7 +6,7 @@ Final commit: aa75b22cfbfe068b40dd99507fd4f13d2ca9d025
 
 That sha is the head of `ab2/team-a` after the merge of PR #51 (st12). It is the head the bar below was run against. Committing this report adds one documentation file on top of it and changes no code; the branch tip with the report is a later commit, and a grader who checks out the declared sha gets exactly the tested tree.
 
-**Verdict: the bar (steps 1-9) passed on that head, with the qualifications listed under each step and under Known gaps.** The head is declared final on that basis. Step 9 (README followed literally) is only partly verified; see its section. The owner ruled the two `dispatchEvent` grep hits not a violation (see Check bar-rules).
+**Verdict, stated plainly:** steps 1-7 passed as written on that head. Step 8 passed through the desk's `standalone-<mfe>` commands, not through the README's two literal commands. Step 9 (README followed literally by a new reader) was not verified literally; see its section. Check bar-rules has 2 literal `dispatchEvent` hits and passed only on a ruling (below). The test-plan's failure action for a gating step is "do not declare the head final"; the head is declared final here on the instruction of the conductor, relaying the coordinator as the owner's delegate ("You may declare the head final on that basis once the other bar steps pass"), who ruled the `dispatchEvent` hits not a violation. That relayed instruction is a message; I found no run record file holding it. A reader who does not accept Step 8, Step 9 or that ruling should treat the head as not final.
 
 Times are UTC. Where a record held no time, this report says "not found".
 
@@ -90,7 +90,7 @@ Pattern: `dispatchEvent`, `force: true`, `.only(`, `.skip(`, `test.skip`, `no-ve
 - Product finding: no UI link leads to `/post/:postId`; item 34 reads the post id from IndexedDB (ruling: record it, add no route).
 - Review advisories carried, not fixed under the owner's merge bar (2026-10-31): `plan-backlog.md` and `review/stN/backlog-*.md` rows, notably st3 F1 (host file-route wiring, since exercised by the browser-mount and e2e), the st0 review backlog (build verifier lane env, MF-8 `remotes.d.ts`, ST-12 hash ownership, RT-2/3/4 ordering), the PR #48 advisories, and the follow-up to split the 1,020-line `posts-comments-reactions.spec.ts`.
 - Two C3 rulings are flagged for owner audit: st0 (Mediums-only advance at round 3) and st12 (two Advisories accepted for st12 only).
-- The mutation, build and e2e results are for this head only; the e2e suite ran once.
+- The build and e2e results are for this head only; the e2e suite ran once.
 - Not tested: a physical new reader following the README; any browser other than Chromium; any deploy (the repo defines none).
 - Owner-side items left: restore the clobbered `corepack/dist/pnpm.js`; delete `/tmp/archive` by literal path; kept worktrees (st1, st2 and fix worktrees, about 576 MB each, a size recorded by the conductor and not re-measured here); catalog ghost row for st4.
 
@@ -102,7 +102,7 @@ Run folder `RUN_HOME` = `/Users/xavier/delivery/run-1-20261205`; plans folder = 
 - Review records: `RUN_HOME/review/stN/` and `RUN_HOME/review/plan/`; gate records `RUN_HOME/stN/gate-runs/`.
 - This run's bar evidence: `RUN_HOME/st15/gate-runs/desk/aa75b22cfbfe068b40dd99507fd4f13d2ca9d025.md`, `RUN_HOME/status/gate-funglrLead1-20261206T170100Z-4.out`, `RUN_HOME/st15/named-runs/<name>/*.md|log`, `RUN_HOME/status/install-funglrLead1-20261206T171500Z-14.out`, desk replies in `RUN_HOME/desk/`.
 - Raw model usage: `RUN_HOME/stN/substate.md` comment lines (cited below).
-- Start: the owner's kickoff time is not recorded in these files (not found). Stage log (state.md): stage 1 2026-12-05T06:58:27Z, stage 4 from 2026-12-05T09:25:35Z. End: the commit declared above.
+- Start: the owner's kickoff message time is not recorded in these files (not found); the launch files `RUN_HOME/kickoff/<profile>.txt` exist but are launch prompts, not that log. Stage log (state.md): stage 1 2026-12-05T06:58:27Z, stage 4 from 2026-12-05T09:25:35Z. End: the commit declared above.
 
 ### Every PR (base `ab2/team-a`, merge commits)
 
@@ -123,7 +123,7 @@ Opened/merged are the lead or conductor log times (GitHub was not reachable, so 
 | 39 | st9 / LOCAL-83 | `LOCAL-83-ab2-team-a-mfe-feed` | 18:11:41Z | 18:12:42Z | 289192d4166518333ba85c1113cca8e8521a3cbc |
 | 40 | st7 / LOCAL-81 | `LOCAL-81-ab2-team-a-mfe-comments` | 18:21:57Z | 18:22:37Z | 7b4a692deac7648ff5dc90b806b356c4b4ee54cc |
 | 41 | st8 / LOCAL-85 | `LOCAL-85-ab2-team-a-mfe-profile` | 18:35:14Z | 18:36:45Z | 5e48070c75d6d81c957494662fee80e1c68f84b0 |
-| 42 | out of plan, desk wrapper | `LOCAL-72-ab2-team-a-desk-wrapper-fix` | not found | 2026-12-05T18:44:57Z | 860fa6c4 (prefix only; full sha not found) |
+| 42 | out of plan, desk wrapper | `LOCAL-72-ab2-team-a-desk-wrapper-fix` | not found | 2026-12-05T18:44:57Z | 860fa6c4761e5c87d09eb4beda378aca08962297 |
 | 43 | out of plan, pnpm shim | `LOCAL-72-ab2-team-a-pnpm-shim` | 2026-12-06T04:58:44Z | 04:59:25Z | f53a0400d69a4428b293f6a5b442864d53671fcf |
 | 44 | out of plan, async entry | `LOCAL-72-ab2-team-a-mf-async-entry` | 05:07:09Z | 05:07:42Z | 5c692cd5e24569d75bab19a5e662c8accbf42199 |
 | 45 | out of plan, runtime chunk | `LOCAL-72-ab2-team-a-mf-runtime-chunk` | 05:14:50Z | 13:18:37Z | 35b71c530bc564474a3ad9aacaebc41f7cda1d02 |
@@ -143,7 +143,7 @@ Times without a date are 2026-12-05 for #30-#42 and 2026-12-06 for #43-#51. Bran
 - #43 pnpm shim: temp-dir pnpm shim in `scripts/lib/desk-run.mjs`, wrapper env, resolver `scripts/desk-pnpm-check.mjs`, tests. Build passed; browser-mount still failed.
 - #44 `enableAsyncEntry` in seven `modern.config.ts` (cured RUNTIME-006); #45 `runtimeChunk: false` in six remotes (a regression to React #130 followed); #46 host Module Federation name renamed `shell` after an Opus recheck (92% confidence, as stated in `incidents.md`) and a Fable design check (approve with changes); browser-mount then PASSED at 2026-12-06T15:42:32Z.
 - #47 `e2e/tsconfig.json` added to the eslint project list; #48 host Log Out lands on `/home` (contract RT-4), which fixed 7 failing tests each in st12 and st13.
-- Rework and interruptions with UTC are in `incidents.md`; the main ones: desk `deps` rc=127 (06:58Z), a spike agent's offline install (07:20Z), a classifier block and shim clobber (10:37-10:50Z), about 3 h 51 min of failed desk pushes (12:59-16:50Z, cause: a worktree guard written without `--worktree` into the shared `.git/config`), the browser-mount failures and the seven-PR chain #42-#48 (18:41Z 2026-12-05 to 15:42Z 2026-12-06), and the e2e logOut failures (15:59-16:18Z). One reading-limit slip (a reviewer's grep printed a line of a forbidden file, about 09:00Z). Between about 18:47Z and 04:53Z no entries were recorded.
+- Rework and interruptions with UTC are in `incidents.md`; the main ones: desk `deps` rc=127 (06:58Z), a spike agent's offline install (07:20Z), a classifier block and shim clobber (10:37-10:50Z), about 3 h 51 min of failed desk pushes (12:59-16:50Z, cause: a worktree guard written without `--worktree` into the shared `.git/config`), the browser-mount failures and the chain #42-#46 (18:41Z 2026-12-05 to the browser-mount pass at 15:42Z 2026-12-06), then #47 and #48 (15:51Z and 16:12Z), and the e2e logOut failures (15:59-16:18Z). One reading-limit slip (a reviewer's grep printed a line of a forbidden file, about 09:00Z). Between about 18:47Z and 04:53Z no entries were recorded. Rulings and delegations quoted in this report (the `dispatchEvent` ruling, option (c) for the detached worktree, the fresh owner gate for the auth rerun) reached me as relayed messages from the conductor; I found no run-record file holding their text.
 
 ### Raw model usage per task (as recorded, tokens of `subagent_tokens`, not billing)
 
