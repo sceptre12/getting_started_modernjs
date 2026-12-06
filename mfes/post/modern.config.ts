@@ -36,7 +36,10 @@ export default defineConfig({
     }),
   ],
   tools: {
-    rspack: (_config, { appendPlugins }) => {
+    rspack: (config, { appendPlugins }) => {
+      // Runtime inside the entry chunks: a separate runtime chunk is inlined in
+      // this remote's HTML, so the host's script load of remoteEntry.js never runs.
+      config.optimization = { ...config.optimization, runtimeChunk: false };
       appendPlugins([
         new ModuleFederationPlugin({
           name: 'mfe_post',
