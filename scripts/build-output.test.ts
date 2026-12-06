@@ -1,4 +1,5 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -29,5 +30,17 @@ describe('build output (run after pnpm build)', () => {
 
   it('bakes the remote URLs of this lane block into the host (TC-11)', () => {
     expect(remotesMissingFromHost(REPO_ROOT, resolveBases())).toEqual([]);
+  });
+
+  it('names the host so it sorts after every remote (share-scope tie-break)', () => {
+    const manifest = JSON.parse(
+      readFileSync(
+        path.join(distDir(REPO_ROOT, 'host'), 'mf-manifest.json'),
+        'utf8',
+      ),
+    );
+    for (const item of REMOTES) {
+      expect(manifest.name > item.remote).toBe(true);
+    }
   });
 });
