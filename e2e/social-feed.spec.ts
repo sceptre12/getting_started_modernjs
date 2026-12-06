@@ -386,20 +386,32 @@ test('34 post detail opens one post with all comments open and every action work
     new RegExp(replies[2]),
   ]);
   await expect(card.getByText(guest.name).first()).toBeVisible();
-  await expect(
-    card.getByRole('button', { name: 'More comments' }),
-  ).toHaveAttribute('aria-expanded', 'true');
+  // More comments is open on the post page; it collapses and re-expands.
+  const more = card.getByRole('button', { name: 'More comments' });
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await expect(items).toHaveCount(1);
+  await expect(card.getByText(replies[0])).toBeVisible();
+  await expect(card.getByText(replies[2])).toHaveCount(0);
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(items).toHaveCount(3);
 
-  // Like and Reblog toggle and the notes count follows.
+  // Like and Reblog toggle on and off and the notes count follows.
+  const likeButton = card.getByRole('button', { name: 'Like' });
+  const reblogButton = card.getByRole('button', { name: 'Reblog' });
+  await like(card);
+  await expect(text(card, '1 notes')).toBeVisible();
+  await likeButton.click();
+  await expect(likeButton).toHaveAttribute('aria-pressed', 'false');
+  await expect(text(card, '0 notes')).toBeVisible();
   await like(card);
   await expect(text(card, '1 notes')).toBeVisible();
   await reblog(card);
   await expect(text(card, '2 notes')).toBeVisible();
-  await card.getByRole('button', { name: 'Reblog' }).click();
-  await expect(card.getByRole('button', { name: 'Reblog' })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await reblogButton.click();
+  await expect(reblogButton).toHaveAttribute('aria-pressed', 'false');
   await expect(text(card, '1 notes')).toBeVisible();
 
   // Delete comment removes that comment only.
@@ -412,7 +424,8 @@ test('34 post detail opens one post with all comments open and every action work
   await expect(card.getByText(replies[0])).toBeVisible();
   await expect(card.getByText(replies[2])).toBeVisible();
 
-  // After a reload the post is open with all comments and the pressed Like.
+  // After a reload the post is open with all comments, the pressed Like and
+  // the Reblog that stays off.
   await page.reload();
   await expect(card.getByText(replies[0])).toBeVisible();
   await expect(card.getByText(replies[2])).toBeVisible();
@@ -420,6 +433,11 @@ test('34 post detail opens one post with all comments open and every action work
     'aria-pressed',
     'true',
   );
+  await expect(card.getByRole('button', { name: 'Reblog' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(text(card, '1 notes')).toBeVisible();
 
   // The post's author sees Delete post, no Reblog, and may delete a comment.
   await logOut(page);
@@ -446,7 +464,7 @@ test('34 post detail opens one post with all comments open and every action work
   ).toBeVisible();
 });
 
-test('35 a new post shows at once in the feed and the profile and after a reload', async ({
+test('35 a new post shows in the feed and the profile without a full page load and after a reload', async ({
   page,
 }) => {
   const title = uniqueTitle('November');
@@ -466,7 +484,8 @@ test('35 a new post shows at once in the feed and the profile and after a reload
   await form.getByLabel('Body').fill(`${title} body`);
   await form.getByRole('button', { name: 'Submit' }).click();
 
-  // The compose MFE wrote it; the feed MFE shows it with no reload.
+  // The compose MFE wrote it on /compose/text, which shows no feed, so the
+  // feed MFE is checked after in-app navigation back (no full page load).
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(postCard(page, title)).toBeVisible();
   await expect(text(page, EMPTY_FEED)).toHaveCount(0);
@@ -480,7 +499,7 @@ test('35 a new post shows at once in the feed and the profile and after a reload
   await expect(postCard(page, title)).toBeVisible();
 });
 
-test('35 a new comment shows at once on the card and after a reload', async ({
+test('35 a new comment shows at once on the card, on the profile without a full page load and after a reload', async ({
   page,
 }) => {
   const title = uniqueTitle('Oscar');
@@ -492,6 +511,8 @@ test('35 a new comment shows at once on the card and after a reload', async ({
   const card = postCard(page, title);
   await comment(card, reply);
   await expect(card.getByText(reply)).toBeVisible();
+  // Limit: only the comments MFE shows comments, and no page hosts a second MFE
+  // that reads them, so the profile MFE page is checked after in-app navigation.
   await goTo(page, 'Profile page', /\/user\/[^/]+$/);
   await expect(postCard(page, title).getByText(reply)).toBeVisible();
   expect(loads.count, 'no full page load until here').toBe(0);
@@ -502,7 +523,7 @@ test('35 a new comment shows at once on the card and after a reload', async ({
   await expect(postCard(page, title).getByText(reply)).toBeVisible();
 });
 
-test('35 a like shows at once on the pressed state and notes and after a reload', async ({
+test('35 a like shows at once on the card, on the profile without a full page load and after a reload', async ({
   page,
 }) => {
   const title = uniqueTitle('Papa');
@@ -514,6 +535,8 @@ test('35 a like shows at once on the pressed state and notes and after a reload'
   await expect(text(card, '0 notes')).toBeVisible();
   await like(card);
   await expect(text(card, '1 notes')).toBeVisible();
+  // Limit: no other MFE on the dashboard reads likes, so the profile page is
+  // checked after in-app navigation (no full page load), not on one page.
   await goTo(page, 'Profile page', /\/user\/[^/]+$/);
   const onProfile = postCard(page, title);
   await expect(onProfile.getByRole('button', { name: 'Like' })).toHaveAttribute(
@@ -568,7 +591,7 @@ test('35 a reblog shows at once as a new feed card and after a reload', async ({
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('35 a follow shows at once in the counts and the feed and after a reload', async ({
+test('35 a follow shows at once in the row, in the feed and counts without a full page load and after a reload', async ({
   page,
 }) => {
   const title = uniqueTitle('Romeo');
@@ -586,7 +609,8 @@ test('35 a follow shows at once in the counts and the feed and after a reload', 
   await expect(
     row.getByRole('button', { name: 'Unfollow', exact: true }),
   ).toBeVisible();
-  // The profile MFE wrote it; the feed MFE shows the followed post at once.
+  // Limit: /people shows no feed, so the feed MFE is checked after in-app
+  // navigation (no full page load), not on the same page as the Follow button.
   await goTo(page, 'User Dashboard', /\/dashboard$/);
   await expect(postCard(page, title)).toBeVisible();
   await expect(text(page, EMPTY_FEED)).toHaveCount(0);
