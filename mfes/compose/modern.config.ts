@@ -12,6 +12,11 @@ export default defineConfig({
   runtime: {
     router: true,
   },
+  // Async entry: Modern.js emits a bootstrap import() boundary so the Module
+  // Federation share scope is initialised before shared singletons are used.
+  source: {
+    enableAsyncEntry: true,
+  },
   dev: {
     port: devBase + OFFSET,
   },
