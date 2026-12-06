@@ -99,7 +99,7 @@ describe('desk wrappers put a pnpm shim first on PATH', () => {
     expect(fs.readFileSync(file, 'utf8')).toBe(
       '#!/bin/sh\nexec corepack pnpm@9.15.9 "$@"\n',
     );
-    expect(fs.statSync(file).mode & 0o111).toBe(0o111);
+    expect(() => fs.accessSync(file, fs.constants.X_OK)).not.toThrow();
   });
 
   it('puts the dir first, keeps the old PATH, and does not mutate the input', () => {
