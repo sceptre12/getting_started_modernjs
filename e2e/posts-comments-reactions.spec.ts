@@ -1,3 +1,4 @@
+import { URL } from 'node:url';
 import { expect, Locator, Page, test } from '@playwright/test';
 
 import {
