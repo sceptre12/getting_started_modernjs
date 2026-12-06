@@ -18,6 +18,8 @@ const authEntry = `http://localhost:${remotePort(
 const FAILURE_TEXT = 'This section failed to load';
 const WAIT_MS = 15000;
 const MAX_LOG_CHARS = 300;
+const LOGIN_FORM_NAME = 'Log in';
+const SHARE_KEYS = ['react', 'react-dom', '@modern-js/runtime/router'];
 
 let failures = 0;
 async function check(label, run) {
@@ -40,6 +42,40 @@ function logLine(prefix, text) {
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
+  }
+}
+
+// Log-only: one line per shared key from the host instance's default share
+// scope. Never fails a check (the runtime shape is read from source, not a page).
+async function logShareScope(page) {
+  try {
+    const lines = await page.evaluate(keys => {
+      const instances = globalThis.__FEDERATION__?.__INSTANCES__ ?? [];
+      const host =
+        instances.find(item => item.name === 'shell') ?? instances[0];
+      const scope = host?.shareScopeMap?.default ?? {};
+      const out = [];
+      for (const key of keys) {
+        const versions = scope[key] ?? {};
+        for (const version of Object.keys(versions)) {
+          const entry = versions[version];
+          out.push(
+            `share: ${key} version=${version} from=${
+              entry?.from
+            } loaded=${Boolean(entry?.loaded)}`,
+          );
+        }
+        if (Object.keys(versions).length === 0) {
+          out.push(`share: ${key} version=none from=none loaded=false`);
+        }
+      }
+      return out;
+    }, SHARE_KEYS);
+    for (const line of lines) {
+      process.stderr.write(`${line}\n`);
+    }
+  } catch (error) {
+    logLine('share: unreadable', error.message);
   }
 }
 
@@ -85,6 +121,7 @@ async function main() {
             const response = await page.goto(`${baseUrl}${route}`);
             assert(response?.status() === 200, `status ${response?.status()}`);
             await page.waitForLoadState('networkidle', { timeout: WAIT_MS });
+            await logShareScope(page);
             assert(
               seen.authEntryStatus === 200,
               `auth remote entry status ${seen.authEntryStatus}`,
@@ -98,6 +135,12 @@ async function main() {
               failed === 0,
               `"${FAILURE_TEXT}" is shown with every remote up`,
             );
+            if (route === '/login') {
+              // Throws on timeout: the check fails if the form never appears.
+              await page
+                .getByRole('form', { name: LOGIN_FORM_NAME })
+                .waitFor({ state: 'visible', timeout: WAIT_MS });
+            }
           } finally {
             await context.close();
           }
@@ -110,6 +153,7 @@ async function main() {
         const { context, page } = await openPage(browser, { blockAuth: true });
         try {
           await page.goto(`${baseUrl}/login`);
+          await logShareScope(page);
           await page
             .getByText(FAILURE_TEXT)
             .first()

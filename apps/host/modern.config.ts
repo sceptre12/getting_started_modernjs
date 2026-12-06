@@ -39,7 +39,13 @@ export default defineConfig({
     rspack: (_config, { appendPlugins }) => {
       appendPlugins([
         new ModuleFederationPlugin({
-          name: 'host',
+          // Share-scope tie-break (@module-federation/runtime-core
+          // initializeSharing): among same-version, unloaded, non-eager
+          // providers the one whose name sorts highest wins. The host must own
+          // react, react-dom and @modern-js/runtime/router (the router plugin
+          // reads the host's own route store), so this name must sort after
+          // every remote name. scripts/build-output.test.ts checks it.
+          name: 'shell',
           remotes: {
             mfe_auth: remoteUrl('mfe_auth', 1),
             mfe_compose: remoteUrl('mfe_compose', 2),
