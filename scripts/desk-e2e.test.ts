@@ -1,7 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { PNPM_VERSION, pnpmCommand, runBuild } from './lib/desk-run.mjs';
+import {
+  PNPM_VERSION,
+  createPnpmShimDir,
+  deskBaseEnv,
+  pnpmCommand,
+  runBuild,
+  withPnpmShim,
+} from './lib/desk-run.mjs';
 import { changedSpecs, selectSpecs } from './lib/e2e-select.mjs';
+import { REPO_ROOT } from './lib/stack-config.mjs';
 
 describe('desk-e2e spec selection', () => {
   it('keeps only changed top-level e2e specs', () => {
@@ -72,5 +83,59 @@ describe('desk wrappers spawn pnpm through corepack', () => {
     expect(calls[0][0]).toBe('corepack');
     expect(calls[0][1]).toEqual(['pnpm@9.15.9', 'build']);
     expect(calls[0][2]).toMatchObject({ env });
+  });
+});
+
+describe('desk wrappers put a pnpm shim first on PATH', () => {
+  it('creates a new distinct dir per call', () => {
+    const a = createPnpmShimDir();
+    const b = createPnpmShimDir();
+    expect(a).not.toBe(b);
+    expect(path.basename(a)).toMatch(/^funglr-pnpm-shim-/);
+  });
+
+  it('writes an executable pnpm that execs corepack with the pinned version', () => {
+    const file = path.join(createPnpmShimDir(), 'pnpm');
+    expect(fs.readFileSync(file, 'utf8')).toBe(
+      '#!/bin/sh\nexec corepack pnpm@9.15.9 "$@"\n',
+    );
+    expect(() => fs.accessSync(file, fs.constants.X_OK)).not.toThrow();
+  });
+
+  it('puts the dir first, keeps the old PATH, and does not mutate the input', () => {
+    const env = { PATH: '/usr/bin:/bin', HOME: '/h' };
+    const next = withPnpmShim(env);
+    const [first, ...rest] = next.PATH.split(path.delimiter);
+    expect(fs.existsSync(path.join(first, 'pnpm'))).toBe(true);
+    expect(rest.join(path.delimiter)).toBe('/usr/bin:/bin');
+    expect(next.HOME).toBe('/h');
+    expect(env).toEqual({ PATH: '/usr/bin:/bin', HOME: '/h' });
+  });
+
+  it('handles a missing PATH', () => {
+    expect(withPnpmShim({}).PATH.startsWith(path.sep)).toBe(true);
+  });
+
+  it('applies the shim and drops port bases in the wrapper base env', () => {
+    const env = {
+      PATH: '/bin',
+      FUNGLR_DEV_PORT_BASE: '1',
+      FUNGLR_SERVE_PORT_BASE: '2',
+    };
+    const next = deskBaseEnv(env);
+    expect(next.PATH.endsWith(`${path.delimiter}/bin`)).toBe(true);
+    expect(next.PATH.split(path.delimiter)[0]).toMatch(/funglr-pnpm-shim-/);
+    expect(next.FUNGLR_DEV_PORT_BASE).toBeUndefined();
+    expect(next.FUNGLR_SERVE_PORT_BASE).toBeUndefined();
+  });
+
+  it('wires both wrappers through deskBaseEnv', () => {
+    for (const name of ['desk-e2e.mjs', 'desk-browser-mount.mjs']) {
+      const source = fs.readFileSync(
+        path.join(REPO_ROOT, 'scripts', name),
+        'utf8',
+      );
+      expect(source).toContain('deskBaseEnv(process.env)');
+    }
   });
 });

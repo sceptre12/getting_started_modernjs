@@ -5,12 +5,12 @@
 // `scripts/browser-mount-check.mjs`, stops every server it started, and prints
 // exactly one `PASS` or `FAIL <n>` line (FAIL if either run fails).
 import {
+  deskBaseEnv,
   ensureBuild,
   failuresFrom,
   log,
   printResult,
   withServe,
-  withoutBases,
 } from './lib/desk-run.mjs';
 
 const RUNS = [
@@ -23,8 +23,9 @@ const RUNS = [
 
 async function main() {
   let failures = 0;
+  const base = deskBaseEnv(process.env);
   for (const run of RUNS) {
-    const env = { ...withoutBases(process.env), ...run.bases };
+    const env = { ...base, ...run.bases };
     delete env.FUNGLR_BASE_URL;
     log(`browser-mount ${run.label}`);
     if (!ensureBuild(env)) {

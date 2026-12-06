@@ -8,12 +8,12 @@ import { execFileSync } from 'node:child_process';
 
 import { changedSpecs } from './lib/e2e-select.mjs';
 import {
+  deskBaseEnv,
   ensureBuild,
   log,
   pnpmCommand,
   printResult,
   withServe,
-  withoutBases,
 } from './lib/desk-run.mjs';
 import { REPO_ROOT } from './lib/stack-config.mjs';
 
@@ -28,7 +28,7 @@ function runGit(args) {
 }
 
 async function main() {
-  const env = { ...withoutBases(process.env), FUNGLR_BASE_URL: BASE_URL };
+  const env = { ...deskBaseEnv(process.env), FUNGLR_BASE_URL: BASE_URL };
   if (!ensureBuild(env)) {
     printResult(1);
     return;

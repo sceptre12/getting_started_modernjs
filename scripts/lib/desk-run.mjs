@@ -2,6 +2,8 @@
 // `scripts/serve.mjs`, run one command against it, stop it. Everything except
 // the final result line goes to stderr, so a wrapper prints exactly one line.
 import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { buildIsPresent, remotesMissingFromHost } from './build-facts.mjs';
@@ -14,6 +16,28 @@ export const PNPM_VERSION = '9.15.9';
 // The [command, args] that runs `pnpm <args>` through corepack.
 export function pnpmCommand(args) {
   return ['corepack', [`pnpm@${PNPM_VERSION}`, ...args]];
+}
+
+// Root scripts call bare `pnpm` (for example `build`), which a named run does
+// not have on PATH. A shim `pnpm` in a NEW temp dir, put first on PATH for every
+// child, makes those nested calls resolve. The dir is never an existing path and
+// is left to the run's TMPDIR.
+export function createPnpmShimDir(options = {}) {
+  const base = options.tmpDir ?? os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(base, 'funglr-pnpm-shim-'));
+  fs.writeFileSync(
+    path.join(dir, 'pnpm'),
+    `#!/bin/sh\nexec corepack pnpm@${PNPM_VERSION} "$@"\n`,
+    { mode: 0o755 },
+  );
+  fs.chmodSync(path.join(dir, 'pnpm'), 0o755);
+  return dir;
+}
+
+// A copy of env with the shim dir first on PATH (the old PATH stays after it).
+export function withPnpmShim(env, options = {}) {
+  const dir = createPnpmShimDir(options);
+  return { ...env, PATH: `${dir}${path.delimiter}${env.PATH ?? ''}` };
 }
 
 const READY_MS = 60000;
@@ -165,4 +189,10 @@ export function withoutBases(env) {
   delete next.FUNGLR_DEV_PORT_BASE;
   delete next.FUNGLR_SERVE_PORT_BASE;
   return next;
+}
+
+// The base env of a desk wrapper: the shim first on PATH, port bases removed.
+// A wrapper calls this once, so every child it spawns inherits the shim.
+export function deskBaseEnv(env, options = {}) {
+  return withoutBases(withPnpmShim(env, options));
 }
