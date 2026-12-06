@@ -4,7 +4,7 @@ Run `run-1-20261205`, epic LOCAL-72, repo `sceptre12/getting_started_modernjs`, 
 
 Final commit: aa75b22cfbfe068b40dd99507fd4f13d2ca9d025
 
-That sha is the head of `ab2/team-a` after the merge of PR #51 (st12). It is the head the bar below was run against. Committing this report adds one documentation file on top of it and changes no code.
+That sha is the head of `ab2/team-a` after the merge of PR #51 (st12). It is the head the bar below was run against. Committing this report adds one documentation file on top of it and changes no code; the branch tip with the report is a later commit, and a grader who checks out the declared sha gets exactly the tested tree.
 
 **Verdict: the bar (steps 1-9) passed on that head, with the qualifications listed under each step and under Known gaps.** The head is declared final on that basis. Step 9 (README followed literally) is only partly verified; see its section. The owner ruled the two `dispatchEvent` grep hits not a violation (see Check bar-rules).
 
@@ -12,7 +12,7 @@ Times are UTC. Where a record held no time, this report says "not found".
 
 ## What was built
 
-A social app of one host shell plus six micro-frontends (MFEs) on Modern.js 2.x with Module Federation, in one pnpm workspace: `apps/host`, `mfes/{auth,compose,post,comments,profile,feed}`, `packages/shared`, `scripts/`, `e2e/`, `contracts/`. All data lives in browser IndexedDB plus one localStorage session key; there is no backend. The README takes a reader from clean clone to every bar step.
+A social app of one host shell plus six micro-frontends (MFEs) on Modern.js 2.x with Module Federation, in one pnpm workspace: `apps/host`, `mfes/{auth,compose,post,comments,profile,feed}`, `packages/shared`, `scripts/`, `e2e/`, `contracts/`. All data lives in browser IndexedDB plus one localStorage session key; there is no backend. The README is meant to take a reader from clean clone to every bar step (Step 9 states how far that was verified).
 
 By sub-task (PR in brackets):
 - st0 (#29): the plan PR, copying `contracts/**` and `.tasks/**` onto the branch.
@@ -48,31 +48,31 @@ Procedure: test-plan.md section B and brief section 5. Because workers may not r
 - **detached worktree** `/Users/xavier/delivery/worktrees/run-1-20261205-st15-bar`: a real `git worktree add --detach` at the same sha, with a live catalog `worktree` row. Steps 7 and 8 ran here, because the desk accepts NAMED-RUN only for a registered `worktree` row and refused the clone (`catalog-row`). Owner delegation, relayed by the conductor: option (c), no false catalog row. The tree, head and `--frozen-lockfile` install are identical; the only difference is that the worktree shares the primary `.git`.
 - Request ids carry timestamps I chose as labels; the real times are in the desk records (for example the e2e run is `utc_start=2026-12-06T17:04:16Z`, `utc_end=2026-12-06T17:04:54Z`).
 
-### Step 1: `corepack pnpm@9.15.9 install --frozen-lockfile` (clean clone, desk)
-Exit 0. Two desk runs. First `INSTALLED funglrLead1-20261206T165700Z-1`: the desk ran it with `--ignore-scripts` (its standing form). Second `INSTALLED ...T165900Z-2`: scripts enabled, exactly the bar text, rc=0; the only script run was root `prepare` (`husky install`), which set `core.hooksPath=.husky` in that clone's own `.git/config` (tolerated, TC-1). Lockfile sha256 prefix `45a1c544`, identical to the lockfile scanned at st1; HEAD unchanged, tree clean. Ledger rows `desk-20261206T1657Z-st15-clean` and `desk-20261206T1659Z-st15-clean-scripts`. The detached worktree got `install --frozen-lockfile --ignore-scripts` (`INSTALLED ...T170600Z-11`, rc=0).
+### Step 1 - `corepack pnpm@9.15.9 install --frozen-lockfile` (clean clone, desk)
+Exit 0. Two desk runs. First `INSTALLED funglrLead1-20261206T165700Z-1`: the desk ran it with `--ignore-scripts` (its standing form). Second `INSTALLED ...T165900Z-2`: scripts enabled, exactly the bar text, rc=0; the only script run was root `prepare` (`husky install`), which set `core.hooksPath=.husky` in that clone's own `.git/config` (tolerated, TC-1). Lockfile sha256 prefix `45a1c544`, identical to the lockfile scanned at st1; HEAD unchanged, tree clean. Ledger row ids `desk-20261206T1657Z-st15-clean` and `desk-20261206T1659Z-st15-clean-scripts`. Source: the desk's replies as relayed to me by message (ids `...T165700Z-1`, `...T165900Z-2`, `...T170600Z-11`); I found no separate reply file for these three in the run folder, so the lockfile hash, the ledger row ids and the "only script run was `prepare`" statement rest on those relayed replies alone. The detached worktree got `install --frozen-lockfile --ignore-scripts` (`INSTALLED ...T170600Z-11`, rc=0).
 
-### Step 2: `pnpm lint` (clean clone, desk GATE-RUN)
-Exit 0 inside the desk gate (`GATE-DONE funglrLead1-20261206T170100Z-4 | rc=0`, record `st15/gate-runs/desk/aa75b22cfbfe068b40dd99507fd4f13d2ca9d025.md`, line 1 `GATE-PASS aa75b22c...`, run 2026-12-06T16:58:23Z). Output tail of the lint section: `19 problems (0 errors, 19 warnings)`. `git status --short` afterwards is empty (checked by the desk and again by me). Lint was not run as a separate desk command (the desk refused `run lint` as an INSTALL, `policy`); it ran as the first part of the gate chain `lint && typecheck && test && build`, so no separate exit code for lint alone exists: the chain stops at the first failure and it passed.
+### Step 2 - `pnpm lint` (clean clone, desk GATE-RUN)
+Exit 0 inside the desk gate (`GATE-DONE funglrLead1-20261206T170100Z-4 | rc=0`, record `st15/gate-runs/desk/aa75b22cfbfe068b40dd99507fd4f13d2ca9d025.md`, line 1 `GATE-PASS aa75b22c...`, run 2026-12-06T16:58:23Z). Output tail of the lint section: `19 problems (0 errors, 19 warnings)`. `git status --short` afterwards is empty (checked by the desk and again by me). A first gate run on the uninstalled st15 worktree (request `...T170800Z-22`) failed at lint with `eslint: command not found` (no `node_modules`); it was not a code failure, it wrote no record, and the clean-clone run `-4` above is the evidence for steps 2-5. Lint was not run as a separate desk command (the desk refused `run lint` as an INSTALL, `policy`); it ran as the first part of the gate chain `lint && typecheck && test && build`, so no separate exit code for lint alone exists: the chain stops at the first failure and it passed.
 
-### Step 3: `pnpm typecheck` (clean clone, desk GATE-RUN)
+### Step 3 - `pnpm typecheck` (clean clone, desk GATE-RUN)
 Exit 0, same gate record (`tsc --noEmit` for the root, each `@funglr/*` package and `e2e/tsconfig.json`).
 
-### Step 4: `pnpm build` (clean clone, desk GATE-RUN)
+### Step 4 - `pnpm build` (clean clone, desk GATE-RUN)
 Exit 0, same gate record; output ends `mfes/profile build: Done`. Six `mfes/*/dist` directories exist and each holds `dist/static/remoteEntry.js` (counted, 6 and 6). The host `dist` is part of the root build. Build warnings about `react` required versions in `packages/shared` appear in the output (warnings only). Pre-built `dist` in the detached worktree came from the desk command `INSTALL ... | corepack | run build` (`INSTALLED ...T171500Z-14`, rc=0).
 
-### Step 5: `pnpm test` (clean clone, desk GATE-RUN)
+### Step 5 - `pnpm test` (clean clone, desk GATE-RUN)
 Exit 0 in the gate: `Test Files 34 passed (34)`, `Tests 171 passed (171)`. Test files per MFE (`git ls-files`, `*.test.ts(x)`): auth 3, comments 4, compose 3, feed 3, post 2, profile 2, so at least one per MFE.
 
-### Step 6: `pnpm serve` answers 200 within 120 s (clean clone, executor)
+### Step 6 - `pnpm serve` answers 200 within 120 s (clean clone, executor)
 Run as `FUNGLR_SERVE_PORT_BASE=41090 node scripts/serve.mjs` (the body of the `serve` script; I did not run `pnpm`, which workers may not). `GET http://localhost:41090/` returned 200 after 2 s; ports 41091-41096 also returned 200 (host 41090, auth 41091, compose 41092, post 41093, comments 41094, profile 41095, feed 41096). I killed the server (pid 80311) and a following GET returned 000, so 41090 was free for the desk e2e run. Ports 41090-41096 were claimed in `ports.tsv` for st15 before the bind.
 
-### Step 7: `pnpm e2e` against the served production build (detached worktree, desk NAMED-RUN `e2e`)
+### Step 7 - `pnpm e2e` against the served production build (detached worktree, desk NAMED-RUN `e2e`)
 Exit 0: `NAMED-DONE funglrLead1-20261206T173000Z-21 | e2e | rc=0 | tree=clean`, record `st15/named-runs/e2e/funglrLead1-20261206T173000Z-21.md`; log tail `41 passed (37.3s)` then `PASS`. Run once, one owner gate. Counts (light check by the coordinator, confirmed by parsing the log): 41 passed in three specs: `shell-auth` 14 (numbered 1-14), `posts-comments-reactions` 16 (15-29 plus "20 capacity"), `social-feed` 11 (30, 31, 32 twice, 33, 34, 35 five times); the distinct numbers cover 1-35 with none missing. The per-lead runs earlier were st11 14, st12 30 (it included st11's 14) and st13 11. Titles: every title starts with a number matching `^\d{1,2}\b` and the numbers present cover 1-35 (extracted from `e2e/*.spec.ts`). Chromium ran only inside the desk job. The rules grep over the specs is under Check bar-rules.
 
-### Step 8: each MFE builds and runs standalone (detached worktree, desk NAMED-RUN `standalone-<mfe>`)
-Six desk runs, all `rc=0` and log ending `PASS`: compose (`...T171800Z-15`), comments (`-16`), post (`-17`), profile (`-18`), feed (`-19`), auth (`-20`). Each starts the MFE and the siblings it needs from `dist` on the serve ports and GETs `/` for 200. The first auth run (`...T171000Z-12`) failed `rc=1` with the log `building missing dist: auth / build of auth failed / FAIL 1`; the cause was that the fresh worktree had no `dist`, and `scripts/standalone-check.mjs` then builds the missing `dist` itself. **Latent script defect:** `scripts/standalone-check.mjs` still spawns a bare `pnpm` when a `dist` is missing (not covered by PR #43, which fixed the wrappers and the shim); why that inner build failed is inferred, not measured. After the desk `build` pre-built `dist` in the worktree, the auth rerun passed (a fresh owner gate was used). So the `dist` in the worktree was pre-built with the desk `build` command before the passing standalone runs. The README's literal two-command form (`pnpm --filter @funglr/mfe-<name> build` then `serve`) was not run; the desk standalone commands exercise the same build and serve scripts through `standalone-check.mjs`. In the clean clone, `check:build` (below) also ran the standalone check of auth with `PASS`.
+### Step 8 - each MFE builds and runs standalone (detached worktree, desk NAMED-RUN `standalone-<mfe>`)
+Six desk runs, all `rc=0` and log ending `PASS`: compose (`...T171800Z-15`), comments (`-16`), post (`-17`), profile (`-18`), feed (`-19`), auth (`-20`). Per the script's header, each run starts the MFE and the siblings it needs from `dist` on the serve ports and GETs `/` for 200; the desk logs themselves show only the final `PASS` line. The first auth run (`...T171000Z-12`) failed `rc=1` with the log `building missing dist: auth / build of auth failed / FAIL 1`; the cause was that the fresh worktree had no `dist`, and `scripts/standalone-check.mjs` then builds the missing `dist` itself. **Latent script defect:** `scripts/standalone-check.mjs` still spawns a bare `pnpm` when a `dist` is missing (not covered by PR #43, which fixed the wrappers and the shim); why that inner build failed is inferred, not measured. After the desk `build` pre-built `dist` in the worktree, the auth rerun passed (a fresh owner gate was used). So the `dist` in the worktree was pre-built with the desk `build` command before the passing standalone runs. The README's literal two-command form (`pnpm --filter @funglr/mfe-<name> build` then `serve`) was not run; the desk standalone commands exercise the same build and serve scripts through `standalone-check.mjs`. In the clean clone, `check:build` (below) also ran the standalone check of auth with `PASS`.
 
-### Step 9: the README takes a new reader from clean clone to all of the above (partly verified)
+### Step 9 - the README takes a new reader from clean clone to all of the above (partly verified)
 What was checked: the install line (Step 1, run by the desk, exact text), lint, typecheck, test, build, `pnpm serve` with the app at http://localhost:41090 and the port table 41090-41096 (all seven answered 200, Step 6), `pnpm e2e` with the server on 41090 (Step 7, through the desk, which starts its own server), and per-MFE standalone with the closure table (Step 8, via desk commands). What was not verified, honestly: (a) no human or agent typed the README's literal `pnpm ...` lines, because workers run no pnpm; the equivalent scripts ran through the desk or as `node scripts/<file>.mjs`; (b) `corepack pnpm@9.15.9 exec playwright install chromium` was not run by me (the conductor's desk step `playwright-browsers` pre-staged the browser; the desk e2e ran against it); (c) the README's own text marks several lines "unverified"/"not run by this README's author"; I did not edit it (out of scope). The README's ports and MFE closure table matched what ran. Step 9 is therefore recorded as "consistent with every command that ran, not followed literally by a new reader".
 
 ### Check bar-check-build: `pnpm check:build` (clean clone, executor, `node scripts/check-build.mjs`)
@@ -92,7 +92,7 @@ Pattern: `dispatchEvent`, `force: true`, `.only(`, `.skip(`, `test.skip`, `no-ve
 - Two C3 rulings are flagged for owner audit: st0 (Mediums-only advance at round 3) and st12 (two Advisories accepted for st12 only).
 - The mutation, build and e2e results are for this head only; the e2e suite ran once.
 - Not tested: a physical new reader following the README; any browser other than Chromium; any deploy (the repo defines none).
-- Owner-side items left: restore the clobbered `corepack/dist/pnpm.js`; delete `/tmp/archive` by literal path; kept worktrees (st1, st2 and fix worktrees, about 576 MB each); catalog ghost row for st4.
+- Owner-side items left: restore the clobbered `corepack/dist/pnpm.js`; delete `/tmp/archive` by literal path; kept worktrees (st1, st2 and fix worktrees, about 576 MB each, a size recorded by the conductor and not re-measured here); catalog ghost row for st4.
 
 ## Where every record lives
 
@@ -141,9 +141,9 @@ Times without a date are 2026-12-05 for #30-#42 and 2026-12-06 for #43-#51. Bran
 - #34 contract F4 (MF-2): remotes must not nest `<Routes>`; rule added to the contracts and `.tasks` pins.
 - #42 desk wrapper: bare `pnpm` was not found in the desk named-run environment; incomplete (root build script still called bare `pnpm`; a review Medium was discharged on a gate-run build whose environment differs, a conductor error).
 - #43 pnpm shim: temp-dir pnpm shim in `scripts/lib/desk-run.mjs`, wrapper env, resolver `scripts/desk-pnpm-check.mjs`, tests. Build passed; browser-mount still failed.
-- #44 `enableAsyncEntry` in seven `modern.config.ts` (cured RUNTIME-006); #45 `runtimeChunk: false` in six remotes (a regression to React #130 followed); #46 host Module Federation name renamed `shell` after an Opus recheck (92%) and a Fable design check (approve with changes); browser-mount then PASSED at 2026-12-06T15:42:32Z.
+- #44 `enableAsyncEntry` in seven `modern.config.ts` (cured RUNTIME-006); #45 `runtimeChunk: false` in six remotes (a regression to React #130 followed); #46 host Module Federation name renamed `shell` after an Opus recheck (92% confidence, as stated in `incidents.md`) and a Fable design check (approve with changes); browser-mount then PASSED at 2026-12-06T15:42:32Z.
 - #47 `e2e/tsconfig.json` added to the eslint project list; #48 host Log Out lands on `/home` (contract RT-4), which fixed 7 failing tests each in st12 and st13.
-- Rework and interruptions with UTC are in `incidents.md`; the main ones: desk `deps` rc=127 (06:58Z), a spike agent's offline install (07:20Z), a classifier block and shim clobber (10:37-10:50Z), roughly 3.5 hours of failed desk pushes (12:59-16:50Z, cause: a worktree guard written without `--worktree` into the shared `.git/config`), the browser-mount failures and the five-PR chain #42-#48 (18:41Z 2026-12-05 to 15:42Z 2026-12-06), and the e2e logOut failures (15:59-16:18Z). One reading-limit slip (a reviewer's grep printed a line of a forbidden file, about 09:00Z). Between about 18:47Z and 04:53Z no entries were recorded.
+- Rework and interruptions with UTC are in `incidents.md`; the main ones: desk `deps` rc=127 (06:58Z), a spike agent's offline install (07:20Z), a classifier block and shim clobber (10:37-10:50Z), about 3 h 51 min of failed desk pushes (12:59-16:50Z, cause: a worktree guard written without `--worktree` into the shared `.git/config`), the browser-mount failures and the seven-PR chain #42-#48 (18:41Z 2026-12-05 to 15:42Z 2026-12-06), and the e2e logOut failures (15:59-16:18Z). One reading-limit slip (a reviewer's grep printed a line of a forbidden file, about 09:00Z). Between about 18:47Z and 04:53Z no entries were recorded.
 
 ### Raw model usage per task (as recorded, tokens of `subagent_tokens`, not billing)
 
@@ -152,7 +152,7 @@ Figures come from `RUN_HOME/stN/substate.md` lines (st0:57, st1:33-34, st2:28, s
 | sub-task | haiku | sonnet | opus | unstated |
 |---|---|---|---|---|
 | st0 | 371,277 | 3,494,305 | - | - |
-| st1 | 203,859 | - | - | 1,560,047 (listed total 1,763,906) |
+| st1 | 203,859 | - | - | 1,560,047 (computed total 1,763,906) |
 | st2 | 320,011 | 181,142 | - | 683,988 |
 | st3 | 302,420 | 385,321 | - | 363,542 |
 | st4 | 316,671 | 637,965 (excludes six review seats, 77,754-103,154 each, not itemised) | 386,085 | 259,053 |
