@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
@@ -95,4 +95,48 @@ describe('Log Out from a protected page (RT-4)', () => {
       expect(visited).not.toContain('/login');
     },
   );
+});
+
+describe('a superseded Log Out navigation', () => {
+  it('does not log the user out on a later arrival at /home', async () => {
+    await loginAsNewUser();
+    let release: () => void = () => undefined;
+    let hold = false;
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/',
+          element: <Shell />,
+          children: [
+            {
+              path: '*',
+              loader: () =>
+                hold
+                  ? new Promise<null>(resolve => {
+                      hold = false;
+                      release = () => resolve(null);
+                    })
+                  : Promise.resolve(null),
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/dashboard'] },
+    );
+    render(<RouterProvider router={router} />);
+    const button = await screen.findByRole('button', { name: 'Log Out' });
+
+    // The /home loader hangs, so the Log Out navigation stays pending; another
+    // navigation then supersedes (aborts) it.
+    hold = true;
+    await userEvent.click(button);
+    await act(() => router.navigate('/people'));
+    release();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/people'));
+
+    await act(() => router.navigate('/home'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(getSession()).not.toBeNull();
+  });
 });

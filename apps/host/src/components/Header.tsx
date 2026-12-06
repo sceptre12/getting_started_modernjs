@@ -7,23 +7,31 @@ import { HOME_PATH } from '../route-table';
 export function Header({ auth }: { auth: AuthState }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [loggingOut, setLoggingOut] = useState(false);
+  const [loggingOutFrom, setLoggingOutFrom] = useState<string | null>(null);
 
   // Navigate to /home first and clear the session only once /home is the
   // committed location. The data router completes navigate() asynchronously, so
   // clearing the session in the click handler would render a protected route
   // as logged out and the guard would redirect to /login over the pending /home.
   const logOut = () => {
-    setLoggingOut(true);
+    setLoggingOutFrom(pathname);
     navigate(HOME_PATH);
   };
 
+  // The flag only lives while the Log Out navigation is pending: any other
+  // location than the one it started from or /home means it was superseded.
   useEffect(() => {
-    if (loggingOut && pathname === HOME_PATH) {
-      setLoggingOut(false);
-      clearSession();
+    if (loggingOutFrom === null) {
+      return undefined;
     }
-  }, [loggingOut, pathname]);
+    if (pathname === HOME_PATH) {
+      setLoggingOutFrom(null);
+      clearSession();
+    } else if (pathname !== loggingOutFrom) {
+      setLoggingOutFrom(null);
+    }
+    return undefined;
+  }, [loggingOutFrom, pathname]);
 
   return (
     <header>
